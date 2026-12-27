@@ -1,17 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
-import type {
-  ChecklistItem,
-  Dashboard,
-  DayStep,
-  Exercise,
-  NewDayStep,
-  NewExercise,
-  NewNeed,
-  NewWalk,
-  Puppy,
-  ReminderSettings,
-} from '../api/types';
-import { toIsoDate } from '../lib/format';
+import type { ChecklistItem, Dashboard, DayStep, Exercise, NewDayStep, NewExercise, NewNeed, NewWalk, Puppy, ReminderSettings } from '../api/types';
+import { toIsoDate } from '@/shared/lib/format';
 import { createDatabase } from './db';
 
 const db = createDatabase();

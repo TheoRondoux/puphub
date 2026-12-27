@@ -1,0 +1,36 @@
+import { useAddChecklistItem, useChecklist, useToggleChecklistItem } from '@/api/queries';
+import { PageLayout } from '@/layouts/PageLayout';
+import { AddInline } from '@/shared/components/ui/AddInline';
+import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
+
+export function ChecklistPage() {
+  const { data: items, isError } = useChecklist();
+  const toggleItem = useToggleChecklistItem();
+  const addItem = useAddChecklistItem();
+  if (isError) return <QueryError />;
+  if (!items) return <Loading />;
+
+  return (
+    <PageLayout title="Avant l'arrivée" subtitle="Ce qu'il faut préparer pour le chiot" width="narrow">
+      <ul className="mb-2.5 flex flex-col gap-2.5">
+        {items.map((item) => (
+          <li key={item.id}>
+            <label className="flex items-center gap-3.5 rounded-2xl border-2 border-dashed border-caramel bg-milk px-4 py-4 font-bold">
+              <input
+                type="checkbox"
+                checked={item.done}
+                onChange={(event) => toggleItem.mutate({ id: item.id, done: event.target.checked })}
+                className="size-[22px] accent-ochre"
+              />
+              <span className={item.done ? 'line-through' : ''}>{item.label}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col">
+        <AddInline buttonLabel="Ajouter un élément" inputLabel="Nouvel élément" onAdd={(label) => addItem.mutate(label)} />
+      </div>
+      <MutationError visible={toggleItem.isError || addItem.isError} />
+    </PageLayout>
+  );
+}

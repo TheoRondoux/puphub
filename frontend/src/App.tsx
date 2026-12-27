@@ -1,15 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router';
-import { AppLayout } from './components/AppLayout';
-import { AchievementsPage } from './pages/AchievementsPage';
-import { ChecklistPage } from './pages/ChecklistPage';
-import { DayPage } from './pages/DayPage';
-import { GoalsPage } from './pages/GoalsPage';
-import { HomePage } from './pages/HomePage';
-import { NeedsPage } from './pages/NeedsPage';
-import { ObediencePage } from './pages/ObediencePage';
-import { ProfilePage } from './pages/ProfilePage';
-import { RemindersPage } from './pages/RemindersPage';
-import { WalksPage } from './pages/WalksPage';
+import { AppLayout } from '@/layouts/AppLayout';
+import { AchievementsPage } from '@/pages/achievements/AchievementsPage';
+import { ChecklistPage } from '@/pages/checklist/ChecklistPage';
+import { DayPage } from '@/pages/day/DayPage';
+import { GoalsPage } from '@/pages/goals/GoalsPage';
+import { HomePage } from '@/pages/home/HomePage';
+import { NeedsPage } from '@/pages/needs/NeedsPage';
+import { ObediencePage } from '@/pages/obedience/ObediencePage';
+import { ProfilePage } from '@/pages/profile/ProfilePage';
+import { RemindersPage } from '@/pages/reminders/RemindersPage';
+import { WalksPage } from '@/pages/walks/WalksPage';
 
 export function App() {
   return (

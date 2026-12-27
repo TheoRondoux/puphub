@@ -10,10 +10,10 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
 import { App } from '../src/App';
-import { Modal } from '../src/components/Modal';
+import { Modal } from '@/shared/components/ui/Modal';
 import '../src/index.css';
-import { formatDate } from '../src/lib/format';
-import { handlers } from '../src/mocks/handlers';
+import { formatDate } from '@/shared/lib/format';
+import { handlers } from '@/mocks/handlers';
 import { changelog } from './changelog';
 
 const networkFetch = window.fetch.bind(window);

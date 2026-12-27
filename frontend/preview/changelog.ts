@@ -2,6 +2,15 @@
 export const changelog = [
   {
     date: '2026-12-27',
+    title: 'Réorganisation du code',
+    changes: [
+      'Un dossier par page, un dossier partagé pour le design system, des layouts communs',
+      'Le projet front est à la racine du dépôt',
+      'Boutons harmonisés',
+    ],
+  },
+  {
+    date: '2026-12-27',
     title: 'Première version du front',
     changes: [
       'Écrans de la maquette en version bureau et mobile',

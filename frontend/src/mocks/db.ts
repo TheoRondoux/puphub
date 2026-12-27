@@ -1,15 +1,5 @@
-import type {
-  Achievement,
-  ChecklistItem,
-  DayStep,
-  Exercise,
-  Goals,
-  Need,
-  Puppy,
-  ReminderSettings,
-  Walk,
-} from '../api/types';
-import { toIsoDate } from '../lib/format';
+import type { Achievement, ChecklistItem, DayStep, Exercise, Goals, Need, Puppy, ReminderSettings, Walk } from '../api/types';
+import { toIsoDate } from '@/shared/lib/format';
 
 /** In-memory data reproducing the mockup. It is reset on every page load. */
 export function createDatabase() {

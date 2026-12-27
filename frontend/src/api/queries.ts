@@ -1,22 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
-import type {
-  Achievement,
-  ChecklistItem,
-  Dashboard,
-  DayStep,
-  Exercise,
-  ExerciseResult,
-  Goals,
-  Need,
-  NewDayStep,
-  NewExercise,
-  NewNeed,
-  NewWalk,
-  Puppy,
-  ReminderSettings,
-  Walk,
-} from './types';
+import type { Achievement, ChecklistItem, Dashboard, DayStep, Exercise, ExerciseResult, Goals, Need, NewDayStep, NewExercise, NewNeed, NewWalk, Puppy, ReminderSettings, Walk } from './types';
 
 export const queryKeys = {
   puppy: ['puppy'],

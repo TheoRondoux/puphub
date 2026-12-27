@@ -16,6 +16,24 @@ repartent de zéro à chaque rechargement. Pour appeler le back Java sur
 Le build de production (`npm run build`) n'utilise jamais le mock : il attend une API
 sous `/api`.
 
+## Organisation
+
+```
+src/
+  layouts/             coque de l'application et mises en page (PageLayout, SplitLayout)
+  pages/<page>/        la page et, dans components/, ce qui n'appartient qu'à elle
+  shared/components/
+    ui/                design system (Button, Card, Modal, Field…)
+    forms/             formulaires utilisés par plusieurs pages et les modales
+    sections/          blocs utilisés par plusieurs pages
+  shared/              helpers, actions rapides
+  api/                 appels TanStack Query et types
+  mocks/               API simulée
+preview/               point d'entrée de l'aperçu publié dans l'artéfact
+```
+
+L'alias `@/` désigne `src/`.
+
 ## Tests
 
 ```bash
