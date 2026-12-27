@@ -14,20 +14,14 @@ const ALONE = 'Seul';
 
 interface ExerciseFormProps {
   initialCommand?: string;
-  onCommandChange?: (command: string) => void;
   onSaved?: (unlocked: Achievement | null) => void;
 }
 
-export function ExerciseForm({ initialCommand, onCommandChange, onSaved }: ExerciseFormProps) {
+export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
   const { data: goals } = useGoals();
   const createExercise = useCreateExercise();
   const [command, setCommand] = useState(initialCommand ?? 'Assis');
   const [outcome, setOutcome] = useState<'success' | 'failure'>('success');
-
-  function selectCommand(value: string) {
-    setCommand(value);
-    onCommandChange?.(value);
-  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +50,7 @@ export function ExerciseForm({ initialCommand, onCommandChange, onSaved }: Exerc
         label="Commande travaillée"
         options={[...(goals?.commands ?? []), ALONE]}
         value={command}
-        onChange={selectCommand}
+        onChange={setCommand}
       />
       <Segmented
         label="Résultat"

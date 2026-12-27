@@ -9,26 +9,31 @@ import { QuickActionContext, type QuickAction } from '@/shared/quickActions/quic
 import type { Achievement } from '@/api/types';
 
 export function QuickActionProvider({ children }: { children: ReactNode }) {
-  const [action, setAction] = useState<QuickAction | null>(null);
+  const [current, setCurrent] = useState<{ action: QuickAction; command?: string } | null>(null);
   const [achievement, setAchievement] = useState<Achievement | null>(null);
-  const closeAction = () => setAction(null);
+  const closeAction = () => setCurrent(null);
 
   return (
-    <QuickActionContext value={{ openAction: setAction, celebrate: setAchievement }}>
+    <QuickActionContext value={{ openAction: (action, command) => setCurrent({ action, command }) }}>
       {children}
-      {action === 'need' && (
+      {current?.action === 'need' && (
         <Modal title="Nouveau besoin" onClose={closeAction}>
           {(close) => <NeedForm onSaved={() => close()} />}
         </Modal>
       )}
-      {action === 'walk' && (
+      {current?.action === 'walk' && (
         <Modal title="Nouvelle balade" onClose={closeAction}>
           {(close) => <WalkForm onSaved={() => close()} />}
         </Modal>
       )}
-      {action === 'exercise' && (
+      {current?.action === 'exercise' && (
         <Modal title="Nouvel exercice" onClose={closeAction}>
-          {(close) => <ExerciseForm onSaved={(unlocked) => close(() => setAchievement(unlocked))} />}
+          {(close) => (
+            <ExerciseForm
+              initialCommand={current.command}
+              onSaved={(unlocked) => close(() => setAchievement(unlocked))}
+            />
+          )}
         </Modal>
       )}
       {achievement && (

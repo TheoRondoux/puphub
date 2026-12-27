@@ -1,6 +1,6 @@
 import { useAddChecklistItem, useChecklist, useToggleChecklistItem } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
-import { AddInline } from '@/shared/components/ui/AddInline';
+import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 
 export function ChecklistPage() {
@@ -28,7 +28,7 @@ export function ChecklistPage() {
         ))}
       </ul>
       <div className="flex flex-col">
-        <AddInline buttonLabel="Ajouter un élément" inputLabel="Nouvel élément" onAdd={(label) => addItem.mutate(label)} />
+        <AddDialog buttonLabel="Ajouter un élément" title="Nouvel élément" inputLabel="Nom de l'élément" onAdd={(label) => addItem.mutate(label)} />
       </div>
       <MutationError visible={toggleItem.isError || addItem.isError} />
     </PageLayout>

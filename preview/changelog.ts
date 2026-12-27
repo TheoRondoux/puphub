@@ -2,6 +2,14 @@
 export const changelog = [
   {
     date: '2026-12-27',
+    title: 'Formulaires en modales',
+    changes: [
+      'Besoins, balades, exercices, étapes, profil et ajouts s’ouvrent dans une modale',
+      'Les pages affichent les listes et un bouton d’action',
+    ],
+  },
+  {
+    date: '2026-12-27',
     title: 'Animations des modales',
     changes: [
       'Ouverture et fermeture animées : panneau qui glisse sur téléphone, fenêtre qui apparaît sur grand écran',

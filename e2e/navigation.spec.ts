@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 
 const pages = [
   { link: 'Besoins', heading: 'Suivi des besoins' },
-  { link: 'Balades', heading: 'Nouvelle balade' },
+  { link: 'Balades', heading: 'Balades' },
   { link: 'Obéissance', heading: 'Obéissance' },
   { link: 'Succès', heading: 'Succès' },
 ];

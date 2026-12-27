@@ -5,10 +5,11 @@ import { usePuppy, useUpdatePuppy } from '@/api/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
-import { getAge, toIsoDate } from '@/shared/lib/format';
+import { Modal } from '@/shared/components/ui/Modal';
+import { formatDate, getAge, toIsoDate } from '@/shared/lib/format';
 import type { Puppy } from '@/api/types';
 
-function ProfileForm({ puppy }: { puppy: Puppy }) {
+function ProfileForm({ puppy, onSaved }: { puppy: Puppy; onSaved: () => void }) {
   const updatePuppy = useUpdatePuppy();
   const [photoUrl, setPhotoUrl] = useState(puppy.photoUrl);
   const [birthDate, setBirthDate] = useState(puppy.birthDate ?? '');
@@ -25,13 +26,16 @@ function ProfileForm({ puppy }: { puppy: Puppy }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    updatePuppy.mutate({
-      name: String(data.get('name')),
-      birthDate: birthDate || null,
-      ageAtArrivalMonths: data.get('ageAtArrival') ? Number(data.get('ageAtArrival')) : null,
-      arrivalDate: String(data.get('arrivalDate')),
-      photoUrl,
-    });
+    updatePuppy.mutate(
+      {
+        name: String(data.get('name')),
+        birthDate: birthDate || null,
+        ageAtArrivalMonths: data.get('ageAtArrival') ? Number(data.get('ageAtArrival')) : null,
+        arrivalDate: String(data.get('arrivalDate')),
+        photoUrl,
+      },
+      { onSuccess: onSaved },
+    );
   }
 
   return (
@@ -61,23 +65,60 @@ function ProfileForm({ puppy }: { puppy: Puppy }) {
         </p>
       )}
       <MutationError visible={updatePuppy.isError} />
-      {updatePuppy.isSuccess && <p role="status" className="font-bold">Profil enregistré.</p>}
       <Button type="submit" disabled={updatePuppy.isPending}>Enregistrer</Button>
     </form>
   );
 }
 
+function ProfileSummary({ puppy }: { puppy: Puppy }) {
+  const age = puppy.birthDate ? getAge(puppy.birthDate, toIsoDate(new Date())) : null;
+  const rows = [
+    { label: 'Nom du chien', value: puppy.name },
+    { label: 'Date de naissance', value: puppy.birthDate ? formatDate(puppy.birthDate) : 'Inconnue' },
+    { label: "Âge à l'arrivée", value: puppy.ageAtArrivalMonths === null ? '—' : `${puppy.ageAtArrivalMonths} mois` },
+    { label: "Date d'arrivée à la maison", value: formatDate(puppy.arrivalDate) },
+  ];
+
+  return (
+    <>
+      <span className="grid size-18 place-items-center overflow-hidden rounded-full bg-linear-135 from-caramel to-ochre">
+        {puppy.photoUrl ? <img src={puppy.photoUrl} alt="" className="size-full object-cover" /> : <IconPaw size={32} aria-hidden />}
+      </span>
+      <dl className="flex flex-col gap-2">
+        {rows.map(({ label, value }) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt className="text-sm font-bold">{label}</dt>
+            <dd className="text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {age && (
+        <p className="rounded-xl bg-sand p-3 font-bold">
+          Âge actuel : {age.months} mois et {age.days} jours
+        </p>
+      )}
+    </>
+  );
+}
+
 export function ProfileSection() {
   const { data: puppy, isError } = usePuppy();
+  const [isEditing, setIsEditing] = useState(false);
   if (isError) return <QueryError />;
   if (!puppy) return <Loading />;
   return (
     <section aria-label="Profil" className="flex flex-col gap-3">
-      <ProfileForm puppy={puppy} />
+      <ProfileSummary puppy={puppy} />
+      <Button onClick={() => setIsEditing(true)}>Modifier le profil</Button>
       <Link to="/checklist" className="flex items-center justify-center gap-2 rounded-2xl border border-caramel bg-sand p-3 font-extrabold lg:hidden">
         <IconCheck size={18} aria-hidden />
         Checklist avant l'arrivée
       </Link>
+      {isEditing && (
+        <Modal title="Modifier le profil" onClose={() => setIsEditing(false)}>
+          {(close) => <ProfileForm puppy={puppy} onSaved={() => close()} />}
+        </Modal>
+      )}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { IconBellRinging, IconClock, IconDogBowl, IconMoon, IconWalk } from '@tabler/icons-react';
 import { useReminders, useUpdateReminders } from '@/api/queries';
-import { AddInline } from '@/shared/components/ui/AddInline';
+import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Tag } from '@/shared/components/ui/Tag';
 import { Toggle } from '@/shared/components/ui/Toggle';
@@ -35,8 +35,9 @@ export function RemindersSection() {
         {settings.outingTimes.map((time) => (
           <Tag key={time}>{time}</Tag>
         ))}
-        <AddInline
+        <AddDialog
           buttonLabel="Ajouter"
+          title="Nouvelle heure de sortie"
           inputLabel="Heure de sortie"
           inputType="time"
           onAdd={(time) => {

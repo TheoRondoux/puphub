@@ -1,9 +1,11 @@
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useDashboard, useExercises } from '@/api/queries';
+import { useDashboard, useExercises, useGoals } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
-import { ExerciseForm } from '@/shared/components/forms/ExerciseForm';
+import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
+import { ChipPicker } from '@/shared/components/ui/ChipPicker';
 import { QueryError } from '@/shared/components/ui/Feedback';
 import { LogList } from '@/shared/components/ui/LogList';
 import { ProgressBar } from '@/shared/components/ui/ProgressBar';
@@ -12,9 +14,10 @@ import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
 export function ObediencePage() {
   const today = toIsoDate(new Date());
-  const { celebrate } = useQuickActions();
+  const { openAction } = useQuickActions();
   const { data: exercises = [], isError } = useExercises(today);
   const { data: dashboard } = useDashboard(today);
+  const { data: goals } = useGoals();
   const [command, setCommand] = useState('Assis');
 
   const attempts = exercises.filter((exercise) => exercise.command === command);
@@ -29,15 +32,24 @@ export function ObediencePage() {
   });
 
   return (
-    <PageLayout title="Obéissance" subtitle="Exercice d'apprentissage">
+    <PageLayout
+      title="Obéissance"
+      subtitle="Exercice d'apprentissage"
+      action={
+        <Button variant="accent" onClick={() => openAction('exercise', command)}>
+          <IconPlus size={16} aria-hidden />
+          Nouvel exercice
+        </Button>
+      }
+    >
       <SplitLayout
         main={
           <Card>
+            <ChipPicker label="Commande suivie" options={goals?.commands ?? []} value={command} onChange={setCommand} />
             <p className="flex items-baseline justify-between">
               <span className="font-extrabold">{command}</span>
               <span className="text-[13px]">Réussite du jour : {successes} / {attempts.length}</span>
             </p>
-            <ExerciseForm initialCommand={command} onCommandChange={setCommand} onSaved={celebrate} />
             {dashboard?.nextSolitudeMinutes && (
               <div>
                 <p className="mb-2 text-[13px] font-bold">Durée seul</p>

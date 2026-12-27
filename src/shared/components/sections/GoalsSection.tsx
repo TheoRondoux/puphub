@@ -1,6 +1,6 @@
 import { IconCheck, IconClock, IconLock, IconPaw } from '@tabler/icons-react';
 import { useAddCommand, useAddSolitudeTier, useGoals } from '@/api/queries';
-import { AddInline } from '@/shared/components/ui/AddInline';
+import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Tag } from '@/shared/components/ui/Tag';
 import { formatDuration } from '@/shared/lib/format';
@@ -24,7 +24,7 @@ export function GoalsSection() {
         {goals.commands.map((command) => (
           <Tag key={command}>{command}</Tag>
         ))}
-        <AddInline buttonLabel="Ajouter" inputLabel="Nouvelle commande" onAdd={(name) => addCommand.mutate(name)} />
+        <AddDialog buttonLabel="Ajouter" title="Nouvelle commande" inputLabel="Nom de la commande" onAdd={(name) => addCommand.mutate(name)} />
       </div>
       <h3 className={titleClass}>
         <IconClock size={20} aria-hidden className="text-ochre" />
@@ -40,8 +40,9 @@ export function GoalsSection() {
             {tier.unlocked ? <IconCheck size={16} aria-label="Débloqué" /> : <IconLock size={16} aria-label="Verrouillé" />}
           </span>
         ))}
-        <AddInline
+        <AddDialog
           buttonLabel="Ajouter"
+          title="Nouveau palier de solitude"
           inputLabel="Durée en minutes"
           inputType="number"
           onAdd={(minutes) => addTier.mutate(Number(minutes))}

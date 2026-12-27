@@ -1,13 +1,14 @@
+import { IconPlus } from '@tabler/icons-react';
 import { usePuppy, useWalks } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
-import { SplitLayout } from '@/layouts/SplitLayout';
-import { WalkForm } from '@/shared/components/forms/WalkForm';
-import { Card } from '@/shared/components/ui/Card';
+import { Button } from '@/shared/components/ui/Button';
 import { QueryError } from '@/shared/components/ui/Feedback';
 import { LogList } from '@/shared/components/ui/LogList';
 import { formatDate, formatDuration } from '@/shared/lib/format';
+import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
 export function WalksPage() {
+  const { openAction } = useQuickActions();
   const { data: puppy } = usePuppy();
   const { data: walks = [], isError } = useWalks();
   const entries = walks.slice(0, 5).map((walk) => ({
@@ -17,21 +18,22 @@ export function WalksPage() {
   }));
 
   return (
-    <PageLayout title="Nouvelle balade" subtitle={puppy && `${puppy.name} · sortie en cours`}>
-      <SplitLayout
-        main={
-          <Card>
-            <WalkForm />
-          </Card>
-        }
-        aside={
-          <section aria-label="Balades récentes">
-            <h2 className="mb-2.5 text-lg font-extrabold">Balades récentes</h2>
-            {isError && <QueryError />}
-            <LogList entries={entries} />
-          </section>
-        }
-      />
+    <PageLayout
+      title="Balades"
+      subtitle={puppy && `${puppy.name} · ses sorties`}
+      width="narrow"
+      action={
+        <Button variant="accent" onClick={() => openAction('walk')}>
+          <IconPlus size={16} aria-hidden />
+          Nouvelle balade
+        </Button>
+      }
+    >
+      <section aria-label="Balades récentes">
+        <h2 className="mb-2.5 text-lg font-extrabold">Balades récentes</h2>
+        {isError && <QueryError />}
+        <LogList entries={entries} />
+      </section>
     </PageLayout>
   );
 }

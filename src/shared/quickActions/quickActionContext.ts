@@ -1,11 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { Achievement } from '@/api/types';
 
 export type QuickAction = 'need' | 'walk' | 'exercise';
 
 interface QuickActionContextValue {
-  openAction: (action: QuickAction) => void;
-  celebrate: (achievement: Achievement | null) => void;
+  /** `command` preselects the one practised in the exercise dialog. */
+  openAction: (action: QuickAction, command?: string) => void;
 }
 
 export const QuickActionContext = createContext<QuickActionContextValue | null>(null);

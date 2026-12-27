@@ -26,3 +26,20 @@ test('closes dialogs at once when motion is reduced', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+test('opens every page form in a dialog', async ({ page }) => {
+  const forms = [
+    { path: '/needs', button: 'Ajouter un besoin', dialog: 'Nouveau besoin' },
+    { path: '/walks', button: 'Nouvelle balade', dialog: 'Nouvelle balade' },
+    { path: '/obedience', button: 'Nouvel exercice', dialog: 'Nouvel exercice' },
+    { path: '/day', button: 'Ajouter une étape', dialog: 'Nouvelle étape' },
+    { path: '/profile', button: 'Modifier le profil', dialog: 'Modifier le profil' },
+  ];
+  for (const { path, button, dialog } of forms) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('form')).toHaveCount(0);
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByRole('dialog', { name: dialog }).locator('form')).toBeVisible();
+  }
+});
