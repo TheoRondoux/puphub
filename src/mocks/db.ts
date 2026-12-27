@@ -5,6 +5,7 @@ import type {
   Command,
   DayStep,
   Exercise,
+  Goals,
   Need,
   Puppy,
   ReminderSettings,
@@ -101,6 +102,8 @@ export function createDatabase() {
     reached: minutes === 30,
   }));
 
+  const goals: Goals = { nightStreakGoal: 7, dayStreakGoal: 7 };
+
   const achievement = (
     code: Achievement['code'],
     category: Achievement['category'],
@@ -137,5 +140,5 @@ export function createDatabase() {
     checked: false,
   }));
 
-  return { puppy, needs, walks, commands, exercises, daySteps, reminders, solitudeSteps, achievements, checklist };
+  return { puppy, needs, walks, commands, exercises, daySteps, reminders, solitudeSteps, goals, achievements, checklist };
 }

@@ -12,6 +12,7 @@ import type {
   DayStep,
   DayStepInput,
   Exercise,
+  Goals,
   Need,
   NewExercise,
   NewNeed,
@@ -76,6 +77,8 @@ export const useDay = (date: string) =>
 
 export const useReminders = () =>
   usePuppyQuery<ReminderSettings>(['reminders'], '/reminder-settings', normalizeReminders);
+
+export const useGoals = () => usePuppyQuery<Goals>(['goals'], '/goals');
 
 export const useCommands = () => usePuppyQuery<Command[]>(['commands'], '/commands');
 
@@ -159,6 +162,11 @@ export function useUpdateReminders() {
   return useApiMutation((settings: ReminderSettings) =>
     api.put<ReminderSettings>(`${puppyPath(puppyId)}/reminder-settings`, settings),
   );
+}
+
+export function useUpdateGoals() {
+  const puppyId = usePuppyId();
+  return useApiMutation((goals: Goals) => api.put<Goals>(`${puppyPath(puppyId)}/goals`, goals));
 }
 
 export function useAddCommand() {

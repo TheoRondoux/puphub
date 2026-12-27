@@ -1,6 +1,7 @@
 import { IconPlus } from '@tabler/icons-react';
 import { useNeeds } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
+import { CleanlinessGoals } from '@/pages/needs/components/CleanlinessGoals';
 import { Button } from '@/shared/components/ui/Button';
 import { QueryError } from '@/shared/components/ui/Feedback';
 import { LogList } from '@/shared/components/ui/LogList';
@@ -38,6 +39,9 @@ export function NeedsPage() {
         {isError && <QueryError />}
         <LogList entries={entries} />
       </section>
+      <div className="mt-6">
+        <CleanlinessGoals />
+      </div>
     </PageLayout>
   );
 }

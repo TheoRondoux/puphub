@@ -7,6 +7,7 @@ import type {
   DayStep,
   DayStepInput,
   Exercise,
+  Goals,
   Need,
   NewExercise,
   NewNeed,
@@ -182,6 +183,12 @@ export const handlers = [
   http.put(`${base}/reminder-settings`, async ({ request }) => {
     db.reminders = (await request.json()) as ReminderSettings;
     return HttpResponse.json(db.reminders);
+  }),
+
+  http.get(`${base}/goals`, () => HttpResponse.json(db.goals)),
+  http.put(`${base}/goals`, async ({ request }) => {
+    db.goals = (await request.json()) as Goals;
+    return HttpResponse.json(db.goals);
   }),
 
   http.get(`${base}/commands`, () => HttpResponse.json(db.commands)),

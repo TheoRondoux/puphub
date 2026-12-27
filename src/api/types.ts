@@ -60,6 +60,12 @@ export interface Command {
   recentAttempts: number;
 }
 
+/** Consecutive nights and days without accident needed for the cleanliness achievements. */
+export interface Goals {
+  nightStreakGoal: number;
+  dayStreakGoal: number;
+}
+
 export interface SolitudeStep {
   id: number;
   minutes: number;

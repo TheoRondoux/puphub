@@ -52,3 +52,16 @@ test('asks for the puppy when the account has none', async ({ page }) => {
 
   await expect(page.getByRole('heading', { level: 1, name: /Nala/ })).toBeVisible();
 });
+
+test('changes the cleanliness goals from the needs page', async ({ page }) => {
+  await page.goto('/needs');
+  const goals = page.getByRole('region', { name: 'Objectifs de propreté' });
+  await goals.getByRole('button', { name: 'Modifier les objectifs' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Objectifs de propreté' });
+  await dialog.getByLabel("Nuits d'affilée sans accident").fill('10');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(goals.getByText("10 nuits d'affilée")).toBeVisible();
+});
