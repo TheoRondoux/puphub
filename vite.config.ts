@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         // Locally there is no Authelia in front of the API: the proxy names the account itself.
         '/api': {
           target: env.API_URL || 'http://127.0.0.1:8080',
-          headers: { 'Remote-User': env.DEV_REMOTE_USER || 'dev' },
+          headers: { 'Remote-User': env.DEV_REMOTE_USER },
         },
       },
     },
