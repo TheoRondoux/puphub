@@ -56,3 +56,9 @@ Dates en `AAAA-MM-JJ`, heures en `HH:mm`.
 
 La photo du chiot est envoyée en data URL dans `Puppy.photoUrl` (à remplacer par un
 vrai envoi de fichier quand le back existera).
+
+## Aperçu partageable
+
+`npm run build:artifact` produit `dist-preview/index.html`, une page autonome (API
+simulée) publiée dans **un seul** artéfact claude.ai, mis à jour à chaque modification.
+Ajouter une entrée dans `preview/changelog.ts` avant de republier.

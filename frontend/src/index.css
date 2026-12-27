@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source '.';
 
 @theme {
   --font-sans: 'Outfit Variable', system-ui, sans-serif;
