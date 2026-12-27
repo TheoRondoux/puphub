@@ -4,7 +4,7 @@ import type { DayStep, StepStatus } from '@/api/types';
 
 const statusClasses: Record<StepStatus, string> = {
   TODO: 'border-caramel bg-milk',
-  DONE: 'bg-unlocked border-ochre',
+  DONE: 'border-ochre bg-caramel/35',
   PARTIAL: 'border-ochre bg-sand',
   MISSED: 'border-2 border-dashed border-ochre bg-milk',
 };
