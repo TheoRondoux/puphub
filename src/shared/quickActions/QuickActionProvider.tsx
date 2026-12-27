@@ -11,46 +11,45 @@ import type { Achievement } from '@/api/types';
 export function QuickActionProvider({ children }: { children: ReactNode }) {
   const [action, setAction] = useState<QuickAction | null>(null);
   const [achievement, setAchievement] = useState<Achievement | null>(null);
-  const close = () => setAction(null);
+  const closeAction = () => setAction(null);
 
   return (
     <QuickActionContext value={{ openAction: setAction, celebrate: setAchievement }}>
       {children}
       {action === 'need' && (
-        <Modal title="Nouveau besoin" onClose={close}>
-          <NeedForm onSaved={close} />
+        <Modal title="Nouveau besoin" onClose={closeAction}>
+          {(close) => <NeedForm onSaved={() => close()} />}
         </Modal>
       )}
       {action === 'walk' && (
-        <Modal title="Nouvelle balade" onClose={close}>
-          <WalkForm onSaved={close} />
+        <Modal title="Nouvelle balade" onClose={closeAction}>
+          {(close) => <WalkForm onSaved={() => close()} />}
         </Modal>
       )}
       {action === 'exercise' && (
-        <Modal title="Nouvel exercice" onClose={close}>
-          <ExerciseForm
-            onSaved={(unlocked) => {
-              close();
-              setAchievement(unlocked);
-            }}
-          />
+        <Modal title="Nouvel exercice" onClose={closeAction}>
+          {(close) => <ExerciseForm onSaved={(unlocked) => close(() => setAchievement(unlocked))} />}
         </Modal>
       )}
       {achievement && (
         <Modal title="Succès débloqué !" onClose={() => setAchievement(null)}>
-          <div className="flex flex-col items-center gap-2.5 text-center">
-            <div className="bg-unlocked grid size-24 place-items-center rounded-full border-2 border-ochre text-ochre">
-              <IconTrophy size={44} aria-hidden />
-            </div>
-            <p className="text-2xl font-extrabold">{achievement.title}</p>
-            <p>Bravo, un nouveau palier est franchi.</p>
-          </div>
-          <ButtonLink to="/achievements" onClick={() => setAchievement(null)}>
-            Voir mes succès
-          </ButtonLink>
-          <Button variant="secondary" onClick={() => setAchievement(null)}>
-            Plus tard
-          </Button>
+          {(close) => (
+            <>
+              <div className="flex flex-col items-center gap-2.5 text-center">
+                <div className="bg-unlocked grid size-24 place-items-center rounded-full border-2 border-ochre text-ochre">
+                  <IconTrophy size={44} aria-hidden />
+                </div>
+                <p className="text-2xl font-extrabold">{achievement.title}</p>
+                <p>Bravo, un nouveau palier est franchi.</p>
+              </div>
+              <ButtonLink to="/achievements" onClick={() => close()}>
+                Voir mes succès
+              </ButtonLink>
+              <Button variant="secondary" onClick={() => close()}>
+                Plus tard
+              </Button>
+            </>
+          )}
         </Modal>
       )}
     </QuickActionContext>

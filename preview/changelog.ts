@@ -2,6 +2,14 @@
 export const changelog = [
   {
     date: '2026-12-27',
+    title: 'Animations des modales',
+    changes: [
+      'Ouverture et fermeture animées : panneau qui glisse sur téléphone, fenêtre qui apparaît sur grand écran',
+      'Aucune animation si l’appareil demande de réduire les mouvements',
+    ],
+  },
+  {
+    date: '2026-12-27',
     title: 'Réorganisation du code',
     changes: [
       'Un dossier par page, un dossier partagé pour le design system, des layouts communs',
