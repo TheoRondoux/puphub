@@ -19,11 +19,10 @@ export function NeedForm({ onSaved }: { onSaved?: () => void }) {
     createNeed.mutate(
       {
         type,
-        date: String(data.get('date')),
-        time: String(data.get('time')),
-        place: String(data.get('place')),
-        note: String(data.get('note')),
-        accident: data.get('accident') === 'on',
+        occurredAt: `${data.get('date')}T${data.get('time')}`,
+        outdoor: data.get('accident') !== 'on',
+        location: String(data.get('place')),
+        note: String(data.get('note')) || null,
       },
       {
         onSuccess: () => {
@@ -54,14 +53,14 @@ export function NeedForm({ onSaved }: { onSaved?: () => void }) {
         </Field>
       </div>
       <Field label="Lieu">
-        <input name="place" required defaultValue="Dehors, jardin" className="field" />
+        <input name="place" required maxLength={120} defaultValue="Dehors, jardin" className="field" />
       </Field>
       <label className="flex min-h-11 items-center gap-3 font-bold">
         <input name="accident" type="checkbox" className="size-5 accent-ochre" />
         C'était un accident à l'intérieur
       </label>
       <Field label="Note libre">
-        <textarea name="note" rows={2} placeholder="Ex. : content après la sieste" className="field resize-none" />
+        <textarea name="note" maxLength={500} rows={2} placeholder="Ex. : content après la sieste" className="field resize-none" />
       </Field>
       <MutationError visible={createNeed.isError} />
       <Button type="submit" disabled={createNeed.isPending}>Enregistrer</Button>

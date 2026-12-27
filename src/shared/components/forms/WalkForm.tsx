@@ -3,7 +3,7 @@ import { useCreateWalk } from '@/api/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
-import { formatDuration, toIsoDate } from '@/shared/lib/format';
+import { formatDuration, toDateTime } from '@/shared/lib/format';
 
 const STEP_MINUTES = 5;
 
@@ -17,10 +17,11 @@ export function WalkForm({ onSaved }: { onSaved?: () => void }) {
     const data = new FormData(form);
     createWalk.mutate(
       {
-        date: toIsoDate(new Date()),
+        // The form is filled in at the end of the walk.
+        startedAt: toDateTime(new Date(Date.now() - duration * 60_000)),
         durationMinutes: duration,
-        place: String(data.get('place')),
-        note: String(data.get('note')),
+        location: String(data.get('place')),
+        note: String(data.get('note')) || null,
       },
       {
         onSuccess: () => {
@@ -50,10 +51,10 @@ export function WalkForm({ onSaved }: { onSaved?: () => void }) {
         </button>
       </div>
       <Field label="Lieu">
-        <input name="place" required defaultValue="Parc des Berges" className="field" />
+        <input name="place" required maxLength={120} defaultValue="Parc des Berges" className="field" />
       </Field>
       <Field label="Note libre">
-        <textarea name="note" rows={2} placeholder="Ex. : rappel réussi 3 fois" className="field resize-none" />
+        <textarea name="note" maxLength={500} rows={2} placeholder="Ex. : rappel réussi 3 fois" className="field resize-none" />
       </Field>
       <MutationError visible={createWalk.isError} />
       <Button type="submit" disabled={createWalk.isPending}>Terminer la balade</Button>

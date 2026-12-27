@@ -1,138 +1,197 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toShortTime } from '@/shared/lib/format';
+import { usePuppyId } from '@/shared/puppy/puppyContext';
 import { api } from './client';
-import type { Achievement, ChecklistItem, Dashboard, DayStep, Exercise, ExerciseResult, Goals, Need, NewDayStep, NewExercise, NewNeed, NewWalk, Puppy, ReminderSettings, Walk } from './types';
+import type {
+  Achievement,
+  Achievements,
+  ChecklistItem,
+  Command,
+  Dashboard,
+  Day,
+  DayStep,
+  DayStepInput,
+  Exercise,
+  Need,
+  NewExercise,
+  NewNeed,
+  NewWalk,
+  Puppy,
+  PuppyInput,
+  ReminderSettings,
+  SolitudeStep,
+  Walk,
+} from './types';
 
-export const queryKeys = {
-  puppy: ['puppy'],
-  dashboard: (date: string) => ['dashboard', date],
-  needs: (date: string) => ['needs', date],
-  walks: ['walks'],
-  exercises: (date: string) => ['exercises', date],
-  daySteps: (date: string) => ['day-steps', date],
-  reminders: ['reminders'],
-  goals: ['goals'],
-  achievements: ['achievements'],
-  checklist: ['checklist'],
-} as const;
+const puppyPath = (puppyId: number) => `/puppies/${puppyId}`;
 
-export const usePuppy = () =>
-  useQuery({ queryKey: queryKeys.puppy, queryFn: () => api.get<Puppy>('/puppy') });
+// The back end may send times with seconds.
+const normalizeStep = (step: DayStep): DayStep => ({
+  ...step,
+  plannedTime: toShortTime(step.plannedTime),
+  actualTime: step.actualTime && toShortTime(step.actualTime),
+});
 
-export const useDashboard = (date: string) =>
-  useQuery({
-    queryKey: queryKeys.dashboard(date),
-    queryFn: () => api.get<Dashboard>(`/dashboard?date=${date}`),
-  });
+const normalizeReminders = (settings: ReminderSettings): ReminderSettings => ({
+  ...settings,
+  walkTimes: settings.walkTimes.map(toShortTime).sort(),
+  mealTimes: settings.mealTimes.map(toShortTime).sort(),
+  solitudeTime: toShortTime(settings.solitudeTime),
+  quietStart: toShortTime(settings.quietStart),
+  quietEnd: toShortTime(settings.quietEnd),
+});
 
-export const useNeeds = (date: string) =>
-  useQuery({
-    queryKey: queryKeys.needs(date),
-    queryFn: () => api.get<Need[]>(`/needs?date=${date}`),
-  });
+/** The puppy of the signed-in account. The back end answers 404 when there is none yet. */
+export const useOwnPuppy = () =>
+  useQuery({ queryKey: ['puppy'], queryFn: () => api.get<Puppy>('/puppies') });
 
-export const useWalks = () =>
-  useQuery({ queryKey: queryKeys.walks, queryFn: () => api.get<Walk[]>('/walks') });
-
-export const useExercises = (date: string) =>
-  useQuery({
-    queryKey: queryKeys.exercises(date),
-    queryFn: () => api.get<Exercise[]>(`/exercises?date=${date}`),
-  });
-
-export const useDaySteps = (date: string) =>
-  useQuery({
-    queryKey: queryKeys.daySteps(date),
-    queryFn: () => api.get<DayStep[]>(`/day-steps?date=${date}`),
-  });
-
-export const useReminders = () =>
-  useQuery({
-    queryKey: queryKeys.reminders,
-    queryFn: () => api.get<ReminderSettings>('/reminders'),
-  });
-
-export const useGoals = () =>
-  useQuery({ queryKey: queryKeys.goals, queryFn: () => api.get<Goals>('/goals') });
-
-export const useAchievements = () =>
-  useQuery({
-    queryKey: queryKeys.achievements,
-    queryFn: () => api.get<Achievement[]>('/achievements'),
-  });
-
-export const useChecklist = () =>
-  useQuery({
-    queryKey: queryKeys.checklist,
-    queryFn: () => api.get<ChecklistItem[]>('/checklist'),
-  });
-
-/** A mutation that refreshes the listed query families once it succeeds. */
-function useApiMutation<TInput, TResult>(
-  mutationFn: (input: TInput) => Promise<TResult>,
-  invalidatedKeys: string[],
-) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn,
-    onSuccess: () =>
-      Promise.all(invalidatedKeys.map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+/** A query on a resource of the current puppy. */
+function usePuppyQuery<TResult>(key: unknown[], path: string, normalize?: (result: TResult) => TResult) {
+  const puppyId = usePuppyId();
+  return useQuery({
+    queryKey: [...key, puppyId],
+    queryFn: async () => {
+      const result = await api.get<TResult>(`${puppyPath(puppyId)}${path}`);
+      return normalize ? normalize(result) : result;
+    },
   });
 }
 
-export const useUpdatePuppy = () =>
-  useApiMutation((puppy: Puppy) => api.put<Puppy>('/puppy', puppy), ['puppy']);
+export const useDashboard = () =>
+  usePuppyQuery<Dashboard>(['dashboard'], '/dashboard', (dashboard) => ({
+    ...dashboard,
+    upcomingSteps: dashboard.upcomingSteps.map(normalizeStep),
+  }));
 
-export const useCreateNeed = () =>
-  useApiMutation(
-    (need: NewNeed) => api.post<Need>('/needs', need),
-    ['needs', 'dashboard', 'achievements'],
+export const useNeeds = (date: string) => usePuppyQuery<Need[]>(['needs', date], `/needs?from=${date}&to=${date}`);
+
+/** Walks of the last 30 days, newest first. */
+export const useWalks = () => usePuppyQuery<Walk[]>(['walks'], '/walks');
+
+export const useExercises = (date: string) =>
+  usePuppyQuery<Exercise[]>(['exercises', date], `/exercises?from=${date}&to=${date}`);
+
+export const useDay = (date: string) =>
+  usePuppyQuery<Day>(['day', date], `/days/${date}`, (day) => ({ ...day, steps: day.steps.map(normalizeStep) }));
+
+export const useReminders = () =>
+  usePuppyQuery<ReminderSettings>(['reminders'], '/reminder-settings', normalizeReminders);
+
+export const useCommands = () => usePuppyQuery<Command[]>(['commands'], '/commands');
+
+export const useSolitudeSteps = () => usePuppyQuery<SolitudeStep[]>(['solitude-steps'], '/solitude-steps');
+
+export const useAchievements = () => usePuppyQuery<Achievements>(['achievements'], '/achievements');
+
+export const useChecklist = () => usePuppyQuery<ChecklistItem[]>(['checklist'], '/checklist');
+
+const readAsDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+/** The puppy photo as a data URL, or undefined when there is none. */
+export function usePhoto(puppy: Puppy) {
+  return useQuery({
+    queryKey: ['photo', puppy.id],
+    queryFn: async () => readAsDataUrl(await api.getBlob(`${puppyPath(puppy.id)}/photo`)),
+    enabled: puppy.hasPhoto,
+  }).data;
+}
+
+/** A mutation after which everything on screen is read again: one record changes several views. */
+function useApiMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries() });
+}
+
+/** Creates the puppy when `puppyId` is absent, otherwise updates it, then sends the new photo. */
+export const useSavePuppy = () =>
+  useApiMutation(async ({ puppyId, input, photo }: { puppyId?: number; input: PuppyInput; photo: File | null }) => {
+    const puppy =
+      puppyId === undefined
+        ? await api.post<Puppy>('/puppies', input)
+        : await api.put<Puppy>(puppyPath(puppyId), input);
+    if (photo) {
+      const form = new FormData();
+      form.append('file', photo);
+      await api.put<void>(`${puppyPath(puppy.id)}/photo`, form);
+    }
+    return puppy;
+  });
+
+export function useCreateNeed() {
+  const puppyId = usePuppyId();
+  return useApiMutation((need: NewNeed) => api.post<Need>(`${puppyPath(puppyId)}/needs`, need));
+}
+
+export function useCreateWalk() {
+  const puppyId = usePuppyId();
+  return useApiMutation((walk: NewWalk) => api.post<Walk>(`${puppyPath(puppyId)}/walks`, walk));
+}
+
+export function useCreateExercise() {
+  const puppyId = usePuppyId();
+  return useApiMutation((exercise: NewExercise) =>
+    api.post<Exercise>(`${puppyPath(puppyId)}/exercises`, exercise),
   );
+}
 
-export const useCreateWalk = () =>
-  useApiMutation((walk: NewWalk) => api.post<Walk>('/walks', walk), ['walks', 'dashboard']);
-
-export const useCreateExercise = () =>
-  useApiMutation(
-    (exercise: NewExercise) => api.post<ExerciseResult>('/exercises', exercise),
-    ['exercises', 'dashboard', 'achievements', 'goals'],
+export function useSaveDayStep(date: string) {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ id, step }: { id?: number; step: DayStepInput }) =>
+    id === undefined
+      ? api.post<DayStep>(`${puppyPath(puppyId)}/days/${date}/steps`, step)
+      : api.put<DayStep>(`${puppyPath(puppyId)}/days/steps/${id}`, step),
   );
+}
 
-export const useSaveDayStep = () =>
-  useApiMutation(
-    ({ id, ...step }: NewDayStep & { id?: number }) =>
-      id === undefined
-        ? api.post<DayStep>('/day-steps', step)
-        : api.put<DayStep>(`/day-steps/${id}`, { id, ...step }),
-    ['day-steps'],
+export function useDeleteDayStep() {
+  const puppyId = usePuppyId();
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/days/steps/${id}`));
+}
+
+export function useUpdateReminders() {
+  const puppyId = usePuppyId();
+  return useApiMutation((settings: ReminderSettings) =>
+    api.put<ReminderSettings>(`${puppyPath(puppyId)}/reminder-settings`, settings),
   );
+}
 
-export const useDeleteDayStep = () =>
-  useApiMutation((id: number) => api.delete(`/day-steps/${id}`), ['day-steps']);
+export function useAddCommand() {
+  const puppyId = usePuppyId();
+  return useApiMutation((name: string) => api.post<Command>(`${puppyPath(puppyId)}/commands`, { name }));
+}
 
-export const useUpdateReminders = () =>
-  useApiMutation(
-    (settings: ReminderSettings) => api.put<ReminderSettings>('/reminders', settings),
-    ['reminders'],
+export function useAddSolitudeStep() {
+  const puppyId = usePuppyId();
+  return useApiMutation((minutes: number) =>
+    api.post<SolitudeStep>(`${puppyPath(puppyId)}/solitude-steps`, { minutes }),
   );
+}
 
-export const useAddCommand = () =>
-  useApiMutation((name: string) => api.post<Goals>('/goals/commands', { name }), ['goals']);
-
-export const useAddSolitudeTier = () =>
-  useApiMutation(
-    (minutes: number) => api.post<Goals>('/goals/solitude-tiers', { minutes }),
-    ['goals', 'achievements', 'dashboard'],
+export function useAddChecklistItem() {
+  const puppyId = usePuppyId();
+  return useApiMutation((label: string) =>
+    api.post<ChecklistItem>(`${puppyPath(puppyId)}/checklist`, { label, checked: false }),
   );
+}
 
-export const useAddChecklistItem = () =>
-  useApiMutation(
-    (label: string) => api.post<ChecklistItem>('/checklist', { label }),
-    ['checklist'],
+export function useUpdateChecklistItem() {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ id, label, checked }: ChecklistItem) =>
+    api.put<ChecklistItem>(`${puppyPath(puppyId)}/checklist/${id}`, { label, checked }),
   );
+}
 
-export const useToggleChecklistItem = () =>
-  useApiMutation(
-    ({ id, done }: { id: number; done: boolean }) =>
-      api.patch<ChecklistItem>(`/checklist/${id}`, { done }),
-    ['checklist'],
-  );
+export function useAcknowledgeAchievement() {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ code, targetMinutes, commandId }: Achievement) => {
+    const query =
+      targetMinutes !== null ? `?targetMinutes=${targetMinutes}` : commandId !== null ? `?commandId=${commandId}` : '';
+    return api.post<void>(`${puppyPath(puppyId)}/achievements/${code}/acknowledge${query}`);
+  });
+}

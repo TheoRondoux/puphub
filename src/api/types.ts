@@ -1,120 +1,156 @@
+/**
+ * Mirrors the DTOs of puphub-back. Dates are `YYYY-MM-DD`, times `HH:mm` and date-times
+ * `YYYY-MM-DDTHH:mm:ss`; optional text fields come back as null.
+ */
 export interface Puppy {
+  id: number;
   name: string;
   birthDate: string | null;
   ageAtArrivalMonths: number | null;
-  arrivalDate: string;
-  photoUrl: string | null;
+  arrivalDate: string | null;
+  /** Computed by the back end. */
+  age: { months: number; days: number };
+  hasPhoto: boolean;
 }
+
+export type PuppyInput = Pick<Puppy, 'name' | 'birthDate' | 'ageAtArrivalMonths' | 'arrivalDate'>;
 
 export type NeedType = 'PEE' | 'POO';
 
 export interface Need {
   id: number;
   type: NeedType;
-  date: string;
-  time: string;
-  place: string;
-  note: string;
-  accident: boolean;
+  occurredAt: string;
+  /** False means an accident. */
+  outdoor: boolean;
+  location: string | null;
+  note: string | null;
 }
 
 export type NewNeed = Omit<Need, 'id'>;
 
 export interface Walk {
   id: number;
-  date: string;
+  startedAt: string;
   durationMinutes: number;
-  place: string;
-  note: string;
+  location: string | null;
+  note: string | null;
 }
 
 export type NewWalk = Omit<Walk, 'id'>;
 
 export interface Exercise {
   id: number;
-  date: string;
-  command: string;
-  success: boolean;
+  /** Null for a session spent alone without a command. */
+  commandId: number | null;
+  commandName: string | null;
   aloneMinutes: number | null;
-  note: string;
+  success: boolean;
+  occurredAt: string;
+  note: string | null;
 }
 
-export type NewExercise = Omit<Exercise, 'id'>;
+/** The back end dates the session itself when `occurredAt` is left out. */
+export type NewExercise = Pick<Exercise, 'commandId' | 'aloneMinutes' | 'success' | 'note'>;
 
-export type StepType = 'MEAL' | 'WALK' | 'EXERCISE' | 'SOLITUDE';
+export interface Command {
+  id: number;
+  name: string;
+  recentSuccesses: number;
+  recentAttempts: number;
+}
+
+export interface SolitudeStep {
+  id: number;
+  minutes: number;
+  reached: boolean;
+}
+
+export type StepCategory = 'MEAL' | 'WALK' | 'EXERCISE' | 'SOLITUDE' | 'OTHER';
 export type StepStatus = 'TODO' | 'DONE' | 'PARTIAL' | 'MISSED';
+export type StepTitleCode =
+  | 'BREAKFAST'
+  | 'LUNCH'
+  | 'DINNER'
+  | 'MORNING_WALK'
+  | 'WALK'
+  | 'LAST_WALK'
+  | 'SOLITUDE_SESSION';
 
 export interface DayStep {
   id: number;
   date: string;
-  type: StepType;
-  title: string;
+  /** Set on generated steps; `title`, when present, takes over. */
+  titleCode: StepTitleCode | null;
+  title: string | null;
+  category: StepCategory;
+  status: StepStatus;
   plannedTime: string;
   actualTime: string | null;
-  place: string;
-  note: string;
-  status: StepStatus;
+  location: string | null;
+  note: string | null;
 }
 
-export type NewDayStep = Omit<DayStep, 'id'>;
+export type DayStepInput = Omit<DayStep, 'id' | 'date'>;
+
+export interface Day {
+  date: string;
+  doneCount: number;
+  totalCount: number;
+  steps: DayStep[];
+}
 
 export interface ReminderSettings {
-  outingTimes: string[];
-  outingReminderEnabled: boolean;
-  outingLeadMinutes: number;
+  walkTimes: string[];
   mealTimes: string[];
+  walkReminderEnabled: boolean;
+  walkReminderMinutesBefore: number;
   mealReminderEnabled: boolean;
-  solitudeTime: string;
   solitudeReminderEnabled: boolean;
+  solitudeTime: string;
+  quietHoursEnabled: boolean;
   quietStart: string;
   quietEnd: string;
-  quietEnabled: boolean;
 }
 
-export interface SolitudeTier {
-  minutes: number;
-  unlocked: boolean;
-}
-
-export interface Goals {
-  commands: string[];
-  solitudeTiers: SolitudeTier[];
-}
-
+export type AchievementCode = 'HOUSE_TRAINED_NIGHT' | 'HOUSE_TRAINED_DAY' | 'ALONE' | 'COMMAND' | 'PERFECT_PUPPY';
 export type AchievementCategory = 'CLEANLINESS' | 'SOLITUDE' | 'OBEDIENCE' | 'FINAL';
-export type AchievementStatus = 'UNLOCKED' | 'IN_PROGRESS' | 'LOCKED';
-export type AchievementIcon = 'MOON' | 'SUN' | 'CLOCK' | 'PAW' | 'WALK' | 'HOME' | 'TROPHY';
+export type AchievementStatus = 'UNLOCKED' | 'IN_PROGRESS' | 'NOT_STARTED' | 'LOCKED';
 
 export interface Achievement {
-  id: string;
+  code: AchievementCode;
   category: AchievementCategory;
-  icon: AchievementIcon;
-  title: string;
-  description: string;
   status: AchievementStatus;
-  progress: number;
+  progressPercent: number;
   unlockedOn: string | null;
+  targetMinutes: number | null;
+  commandId: number | null;
+  commandName: string | null;
+  requiredMinutes: number | null;
+  acknowledged: boolean;
+}
+
+export interface Achievements {
+  unlockedCount: number;
+  totalCount: number;
+  achievements: Achievement[];
 }
 
 export interface Dashboard {
-  cleanlinessSuccess: number;
-  cleanlinessTotal: number;
-  dryNights: number;
-  trackedNights: number;
-  weeklyWalkCount: number;
-  weeklyWalkMinutes: number;
-  currentSolitudeMinutes: number;
-  nextSolitudeMinutes: number | null;
-  outingsToday: number;
+  date: string;
+  puppy: Puppy;
+  cleanliness: { outdoorToday: number; totalToday: number; dryNightsLastWeek: number };
+  walks: { today: number; thisWeek: number; minutesThisWeek: number };
+  solitude: { reachedMinutes: number | null; nextMinutes: number | null };
+  upcomingSteps: DayStep[];
+  latestNeeds: Need[];
+  latestWalk: Walk | null;
+  achievements: Achievement[];
+  newAchievements: Achievement[];
 }
 
 export interface ChecklistItem {
   id: number;
   label: string;
-  done: boolean;
-}
-
-export interface ExerciseResult {
-  exercise: Exercise;
-  unlockedAchievement: Achievement | null;
+  checked: boolean;
 }

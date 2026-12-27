@@ -2,7 +2,7 @@ import { IconBellRinging } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { Card } from '@/shared/components/ui/Card';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
-import { stepIcons } from '@/shared/dayStep';
+import { getStepTitle, stepIcons } from '@/shared/dayStep';
 import type { DayStep } from '@/api/types';
 
 export function TodayReminders({ steps }: { steps: DayStep[] }) {
@@ -16,17 +16,17 @@ export function TodayReminders({ steps }: { steps: DayStep[] }) {
         </span>
       </div>
       {steps.length === 0 ? (
-        <p>Tout est fait pour aujourd'hui.</p>
+        <p>Plus rien de prévu aujourd'hui.</p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {steps.map((step) => {
-            const StepIcon = stepIcons[step.type];
+            const StepIcon = stepIcons[step.category];
             return (
               <li key={step.id} className="flex items-center gap-2.5 rounded-2xl bg-sand px-3.5 py-3">
                 <StepIcon size={20} aria-hidden className="shrink-0 text-ochre" />
                 <div>
                   <div className="font-extrabold">{step.plannedTime}</div>
-                  <div className="text-[13px]">{step.title}</div>
+                  <div className="text-[13px]">{getStepTitle(step)}</div>
                 </div>
               </li>
             );

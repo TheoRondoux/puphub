@@ -1,6 +1,7 @@
 # PupHub
 
-Suivi de l'apprentissage d'un chiot. Ce dépôt contient le front ; le back Java pourra aller dans `backend/`.
+Suivi de l'apprentissage d'un chiot. Ce dépôt contient le front ; le back Java est dans
+[puphub-back](https://github.com/TheoRondoux/puphub-back).
 
 React + TypeScript (Vite), TanStack Query, Tailwind CSS v4, Tabler Icons, Playwright.
 
@@ -11,12 +12,18 @@ npm install
 npm run dev
 ```
 
-Par défaut l'API est **simulée dans le navigateur** (MSW, `src/mocks/`) : les données
-repartent de zéro à chaque rechargement. Pour appeler le back Java sur
-`http://localhost:8080`, créer `.env.local` avec `VITE_API_MOCK=false`.
+`npm run dev` appelle le back ([puphub-back](https://github.com/TheoRondoux/puphub-back)) sur
+`http://127.0.0.1:8080` par le proxy de Vite. En local il n'y a pas Authelia : le proxy
+envoie lui-même l'en-tête `Remote-User` (`dev`). Variables possibles dans `.env.local` :
 
-Le build de production (`npm run build`) n'utilise jamais le mock : il attend une API
-sous `/api`.
+| Variable | Rôle |
+| --- | --- |
+| `API_URL` | Adresse du back |
+| `DEV_REMOTE_USER` | Compte envoyé au back en développement |
+| `VITE_API_MOCK=true` | API simulée dans le navigateur (MSW, `src/mocks/`), sans back |
+
+Le build de production (`npm run build`) n'utilise jamais le mock : il attend l'API sous
+`/api`, derrière le reverse proxy qui authentifie.
 
 ## Organisation
 
@@ -47,31 +54,7 @@ npm run test:e2e
 
 Si Chromium est déjà installé ailleurs : `PLAYWRIGHT_CHROMIUM_PATH=/chemin/vers/chromium`.
 
-## Contrat d'API attendu du back
+## API
 
-Proposition dérivée de la maquette ; les types sont dans `src/api/types.ts`.
-Dates en `AAAA-MM-JJ`, heures en `HH:mm`.
-
-| Méthode | Route | Corps | Réponse |
-| --- | --- | --- | --- |
-| GET, PUT | `/api/puppy` | `Puppy` | `Puppy` |
-| GET | `/api/dashboard?date=` | | `Dashboard` |
-| GET | `/api/needs?date=` | | `Need[]` (ordre chronologique) |
-| POST | `/api/needs` | `NewNeed` | `Need` |
-| GET | `/api/walks` | | `Walk[]` (plus récente d'abord) |
-| POST | `/api/walks` | `NewWalk` | `Walk` |
-| GET | `/api/exercises?date=` | | `Exercise[]` |
-| POST | `/api/exercises` | `NewExercise` | `ExerciseResult` |
-| GET | `/api/day-steps?date=` | | `DayStep[]` (par heure prévue) |
-| POST | `/api/day-steps` | `NewDayStep` | `DayStep` |
-| PUT, DELETE | `/api/day-steps/{id}` | `DayStep` (PUT) | `DayStep` / 204 |
-| GET, PUT | `/api/reminders` | `ReminderSettings` | `ReminderSettings` |
-| GET | `/api/goals` | | `Goals` |
-| POST | `/api/goals/commands` | `{ name }` | `Goals` |
-| POST | `/api/goals/solitude-tiers` | `{ minutes }` | `Goals` |
-| GET | `/api/achievements` | | `Achievement[]` |
-| GET, POST | `/api/checklist` | `{ label }` (POST) | `ChecklistItem[]` / `ChecklistItem` |
-| PATCH | `/api/checklist/{id}` | `{ done }` | `ChecklistItem` |
-
-La photo du chiot est envoyée en data URL dans `Puppy.photoUrl` (à remplacer par un
-vrai envoi de fichier quand le back existera).
+Le contrat est celui de puphub-back (`/api/v1/puppies/...`). Les types de
+`src/api/types.ts` reprennent ses DTO, les appels sont dans `src/api/queries.ts`.

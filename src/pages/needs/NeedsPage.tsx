@@ -1,26 +1,30 @@
 import { IconPlus } from '@tabler/icons-react';
-import { useNeeds, usePuppy } from '@/api/queries';
+import { useNeeds } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { Button } from '@/shared/components/ui/Button';
 import { QueryError } from '@/shared/components/ui/Feedback';
 import { LogList } from '@/shared/components/ui/LogList';
-import { toIsoDate } from '@/shared/lib/format';
+import { getTimePart, toIsoDate } from '@/shared/lib/format';
+import { usePuppy } from '@/shared/puppy/puppyContext';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
 export function NeedsPage() {
   const { openAction } = useQuickActions();
-  const { data: puppy } = usePuppy();
+  const puppy = usePuppy();
   const { data: needs = [], isError } = useNeeds(toIsoDate(new Date()));
-  const entries = needs.map((need) => ({
+  // Received newest first, listed in the order of the day.
+  const entries = [...needs].reverse().map((need) => ({
     id: need.id,
-    title: `${need.time} · ${need.type === 'PEE' ? 'Pipi' : 'Caca'} · ${need.place}`,
-    detail: need.note,
+    title: [getTimePart(need.occurredAt), need.type === 'PEE' ? 'Pipi' : 'Caca', need.location]
+      .filter(Boolean)
+      .join(' · '),
+    detail: [need.outdoor ? null : 'Accident', need.note].filter(Boolean).join(' · '),
   }));
 
   return (
     <PageLayout
       title="Suivi des besoins"
-      subtitle={puppy && `${puppy.name} · ses besoins`}
+      subtitle={`${puppy.name} · ses besoins`}
       width="narrow"
       action={
         <Button variant="accent" onClick={() => openAction('need')}>

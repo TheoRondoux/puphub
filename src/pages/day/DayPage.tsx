@@ -1,9 +1,10 @@
 import type { DayStep } from '@/api/types';
 import { useState } from 'react';
-import { useDaySteps } from '@/api/queries';
+import { useDay } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { DayStepForm } from '@/pages/day/components/DayStepForm';
 import { StepList } from '@/pages/day/components/StepList';
+import { getStepTitle } from '@/shared/dayStep';
 import { AddButton } from '@/shared/components/ui/AddButton';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -18,15 +19,15 @@ type Selection = DayStep | 'new' | null;
 
 export function DayPage() {
   const today = toIsoDate(new Date());
-  const { data: steps, isError } = useDaySteps(today);
+  const { data: day, isError } = useDay(today);
   const [selection, setSelection] = useState<Selection>(null);
 
   if (isError) return <QueryError />;
-  if (!steps) return <Loading />;
+  if (!day) return <Loading />;
+  const { steps, doneCount } = day;
 
   const selectedStep = typeof selection === 'object' ? (selection ?? undefined) : undefined;
-  const doneCount = steps.filter((step) => step.status === 'DONE').length;
-  const title = selectedStep ? selectedStep.title : 'Nouvelle étape';
+  const title = selectedStep ? getStepTitle(selectedStep) : 'Nouvelle étape';
 
   return (
     <PageLayout title="Ma journée" subtitle={formatLongDate(today)} width="narrow">
@@ -41,7 +42,7 @@ export function DayPage() {
       {selection !== null && (
         <Modal title={title} onClose={() => setSelection(null)}>
           {(close) => (
-            <DayStepForm key={selectedStep?.id ?? 'new'} step={selectedStep} onDone={() => close()} />
+            <DayStepForm key={selectedStep?.id ?? 'new'} step={selectedStep} date={today} onDone={() => close()} />
           )}
         </Modal>
       )}

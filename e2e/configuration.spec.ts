@@ -39,3 +39,16 @@ test('ticks and adds checklist items', async ({ page }) => {
   await itemDialog.getByRole('button', { name: 'Ajouter' }).click();
   await expect(page.getByRole('checkbox', { name: 'Panier' })).toBeVisible();
 });
+
+test('asks for the puppy when the account has none', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mock:no-puppy', '1'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ajouter mon chiot' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Mon chiot' });
+  await dialog.getByLabel('Nom du chien').fill('Nala');
+  await dialog.getByLabel('Date de naissance').fill('2026-10-01');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: /Nala/ })).toBeVisible();
+});

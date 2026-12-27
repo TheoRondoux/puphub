@@ -1,26 +1,27 @@
 import { IconPlus } from '@tabler/icons-react';
-import { usePuppy, useWalks } from '@/api/queries';
+import { useWalks } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { Button } from '@/shared/components/ui/Button';
 import { QueryError } from '@/shared/components/ui/Feedback';
 import { LogList } from '@/shared/components/ui/LogList';
-import { formatDate, formatDuration } from '@/shared/lib/format';
+import { formatDate, formatDuration, getDatePart } from '@/shared/lib/format';
+import { usePuppy } from '@/shared/puppy/puppyContext';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
 export function WalksPage() {
   const { openAction } = useQuickActions();
-  const { data: puppy } = usePuppy();
+  const puppy = usePuppy();
   const { data: walks = [], isError } = useWalks();
   const entries = walks.slice(0, 5).map((walk) => ({
     id: walk.id,
-    title: `${walk.place} · ${formatDuration(walk.durationMinutes)}`,
-    detail: [formatDate(walk.date), walk.note].filter(Boolean).join(' · '),
+    title: [walk.location, formatDuration(walk.durationMinutes)].filter(Boolean).join(' · '),
+    detail: [formatDate(getDatePart(walk.startedAt)), walk.note].filter(Boolean).join(' · '),
   }));
 
   return (
     <PageLayout
       title="Balades"
-      subtitle={puppy && `${puppy.name} · ses sorties`}
+      subtitle={`${puppy.name} · ses sorties`}
       width="narrow"
       action={
         <Button variant="accent" onClick={() => openAction('walk')}>

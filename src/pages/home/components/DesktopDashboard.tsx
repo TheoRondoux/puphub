@@ -1,45 +1,40 @@
-import { useAchievements, useDashboard, useDaySteps, useNeeds, usePuppy, useWalks } from '@/api/queries';
+import { useDashboard } from '@/api/queries';
 import { QuickActionBar } from '@/pages/home/components/QuickActionBar';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
-import { formatLongDate, toIsoDate } from '@/shared/lib/format';
+import { formatLongDate } from '@/shared/lib/format';
 import { RecentNeeds } from './RecentNeeds';
 import { StatsGrid } from './StatsGrid';
 import { TodayReminders } from './TodayReminders';
 import { TrophiesAndLastWalk } from './TrophiesAndLastWalk';
 
 export function DesktopDashboard() {
-  const today = toIsoDate(new Date());
-  const { data: puppy } = usePuppy();
-  const { data: dashboard, isError } = useDashboard(today);
-  const { data: steps = [] } = useDaySteps(today);
-  const { data: needs = [] } = useNeeds(today);
-  const { data: walks = [] } = useWalks();
-  const { data: achievements = [] } = useAchievements();
+  const { data: dashboard, isError } = useDashboard();
 
   if (isError) return <QueryError />;
-  if (!dashboard || !puppy) return <Loading />;
+  if (!dashboard) return <Loading />;
 
-  const upcomingSteps = steps.filter((step) => step.status === 'TODO').slice(0, 4);
-  const highlighted = achievements
-    .filter((achievement) => achievement.status !== 'LOCKED' && achievement.category !== 'OBEDIENCE')
+  const highlighted = dashboard.achievements
+    .filter((achievement) => achievement.category === 'CLEANLINESS' || achievement.category === 'SOLITUDE')
+    .filter((achievement) => achievement.status === 'UNLOCKED' || achievement.status === 'IN_PROGRESS')
     .slice(0, 4);
 
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[34px] font-extrabold">Bonjour ! {puppy.name} a bien travaillé</h1>
+          <h1 className="text-[34px] font-extrabold">Bonjour ! {dashboard.puppy.name} a bien travaillé</h1>
           <p>
-            {formatLongDate(today)} · {dashboard.outingsToday} sortie{dashboard.outingsToday > 1 ? 's' : ''} aujourd'hui
+            {formatLongDate(dashboard.date)} · {dashboard.walks.today} sortie{dashboard.walks.today > 1 ? 's' : ''} aujourd'hui
           </p>
         </div>
         <QuickActionBar shape="pill" />
       </header>
       <StatsGrid dashboard={dashboard} />
-      <TodayReminders steps={upcomingSteps} />
+      <TodayReminders steps={dashboard.upcomingSteps} />
       <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
-        <RecentNeeds needs={needs.slice(-3)} />
-        <TrophiesAndLastWalk achievements={highlighted} lastWalk={walks[0]} />
+        {/* Received newest first, listed in the order of the day. */}
+        <RecentNeeds needs={[...dashboard.latestNeeds].reverse()} />
+        <TrophiesAndLastWalk achievements={highlighted} lastWalk={dashboard.latestWalk} />
       </div>
     </div>
   );

@@ -1,24 +1,22 @@
 import { IconCheck } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
-import { useCreateExercise, useGoals } from '@/api/queries';
+import { useCommands, useCreateExercise } from '@/api/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { ChipPicker } from '@/shared/components/ui/ChipPicker';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Segmented } from '@/shared/components/ui/Segmented';
-import { toIsoDate } from '@/shared/lib/format';
-import type { Achievement } from '@/api/types';
 
 /** Pseudo-command used to log time the puppy spent alone. */
 const ALONE = 'Seul';
 
 interface ExerciseFormProps {
   initialCommand?: string;
-  onSaved?: (unlocked: Achievement | null) => void;
+  onSaved?: () => void;
 }
 
 export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
-  const { data: goals } = useGoals();
+  const { data: commands = [] } = useCommands();
   const createExercise = useCreateExercise();
   const [command, setCommand] = useState(initialCommand ?? 'Assis');
   const [outcome, setOutcome] = useState<'success' | 'failure'>('success');
@@ -29,16 +27,15 @@ export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
     const data = new FormData(form);
     createExercise.mutate(
       {
-        date: toIsoDate(new Date()),
-        command,
+        commandId: commands.find((item) => item.name === command)?.id ?? null,
         success: outcome === 'success',
         aloneMinutes: data.get('aloneMinutes') ? Number(data.get('aloneMinutes')) : null,
-        note: String(data.get('note')),
+        note: String(data.get('note')) || null,
       },
       {
-        onSuccess: ({ unlockedAchievement }) => {
+        onSuccess: () => {
           form.reset();
-          onSaved?.(unlockedAchievement);
+          onSaved?.();
         },
       },
     );
@@ -48,7 +45,7 @@ export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <ChipPicker
         label="Commande travaillée"
-        options={[...(goals?.commands ?? []), ALONE]}
+        options={[...commands.map((item) => item.name), ALONE]}
         value={command}
         onChange={setCommand}
       />
@@ -63,14 +60,15 @@ export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
       />
       {command === ALONE && (
         <Field label="Durée seul (minutes)">
-          <input name="aloneMinutes" type="number" min={1} required defaultValue={30} className="field" />
+          <input name="aloneMinutes" type="number" min={1} max={1440} required defaultValue={30} className="field" />
         </Field>
       )}
       <Field label="Note libre">
-        <textarea name="note" rows={2} placeholder="Ex. : calme à la fin" className="field resize-none" />
+        <textarea name="note" maxLength={500} rows={2} placeholder="Ex. : calme à la fin" className="field resize-none" />
       </Field>
       <MutationError visible={createExercise.isError} />
-      <Button type="submit" disabled={createExercise.isPending}>Valider</Button>
+      {/* The command id is needed, so wait for the list. */}
+      <Button type="submit" disabled={createExercise.isPending || commands.length === 0}>Valider</Button>
     </form>
   );
 }

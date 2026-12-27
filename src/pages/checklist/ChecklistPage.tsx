@@ -1,11 +1,11 @@
-import { useAddChecklistItem, useChecklist, useToggleChecklistItem } from '@/api/queries';
+import { useAddChecklistItem, useChecklist, useUpdateChecklistItem } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 
 export function ChecklistPage() {
   const { data: items, isError } = useChecklist();
-  const toggleItem = useToggleChecklistItem();
+  const updateItem = useUpdateChecklistItem();
   const addItem = useAddChecklistItem();
   if (isError) return <QueryError />;
   if (!items) return <Loading />;
@@ -18,11 +18,11 @@ export function ChecklistPage() {
             <label className="flex items-center gap-3.5 rounded-2xl border-2 border-dashed border-caramel bg-milk px-4 py-4 font-bold">
               <input
                 type="checkbox"
-                checked={item.done}
-                onChange={(event) => toggleItem.mutate({ id: item.id, done: event.target.checked })}
+                checked={item.checked}
+                onChange={(event) => updateItem.mutate({ ...item, checked: event.target.checked })}
                 className="size-[22px] accent-ochre"
               />
-              <span className={item.done ? 'line-through' : ''}>{item.label}</span>
+              <span className={item.checked ? 'line-through' : ''}>{item.label}</span>
             </label>
           </li>
         ))}
@@ -30,7 +30,7 @@ export function ChecklistPage() {
       <div className="flex flex-col">
         <AddDialog buttonLabel="Ajouter un élément" title="Nouvel élément" inputLabel="Nom de l'élément" onAdd={(label) => addItem.mutate(label)} />
       </div>
-      <MutationError visible={toggleItem.isError || addItem.isError} />
+      <MutationError visible={updateItem.isError || addItem.isError} />
     </PageLayout>
   );
 }

@@ -6,14 +6,14 @@ import { Tag } from '@/shared/components/ui/Tag';
 import { Toggle } from '@/shared/components/ui/Toggle';
 import type { ReminderSettings } from '@/api/types';
 
-type ToggleKey = 'outingReminderEnabled' | 'mealReminderEnabled' | 'solitudeReminderEnabled' | 'quietEnabled';
+type ToggleKey = 'walkReminderEnabled' | 'mealReminderEnabled' | 'solitudeReminderEnabled' | 'quietHoursEnabled';
 
 function describeReminders(settings: ReminderSettings) {
   return [
-    { key: 'outingReminderEnabled', Icon: IconBellRinging, title: 'Rappels de sortie', detail: `${settings.outingLeadMinutes} min avant chaque sortie` },
+    { key: 'walkReminderEnabled', Icon: IconBellRinging, title: 'Rappels de sortie', detail: `${settings.walkReminderMinutesBefore} min avant chaque sortie` },
     { key: 'mealReminderEnabled', Icon: IconDogBowl, title: 'Repas', detail: settings.mealTimes.join(' · ') },
     { key: 'solitudeReminderEnabled', Icon: IconClock, title: 'Séance de solitude', detail: `Tous les jours à ${settings.solitudeTime}` },
-    { key: 'quietEnabled', Icon: IconMoon, title: 'Silence la nuit', detail: `De ${settings.quietStart} à ${settings.quietEnd}` },
+    { key: 'quietHoursEnabled', Icon: IconMoon, title: 'Silence la nuit', detail: `De ${settings.quietStart} à ${settings.quietEnd}` },
   ] satisfies { key: ToggleKey; Icon: typeof IconMoon; title: string; detail: string }[];
 }
 
@@ -32,7 +32,7 @@ export function RemindersSection() {
         Sorties
       </h3>
       <div className="flex flex-wrap gap-2">
-        {settings.outingTimes.map((time) => (
+        {settings.walkTimes.map((time) => (
           <Tag key={time}>{time}</Tag>
         ))}
         <AddDialog
@@ -41,7 +41,7 @@ export function RemindersSection() {
           inputLabel="Heure de sortie"
           inputType="time"
           onAdd={(time) => {
-            if (!settings.outingTimes.includes(time)) save({ outingTimes: [...settings.outingTimes, time].sort() });
+            if (!settings.walkTimes.includes(time)) save({ walkTimes: [...settings.walkTimes, time].sort() });
           }}
         />
       </div>

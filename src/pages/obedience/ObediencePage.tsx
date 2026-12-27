@@ -1,6 +1,6 @@
 import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useDashboard, useExercises, useGoals } from '@/api/queries';
+import { useCommands, useDashboard, useExercises } from '@/api/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
 import { Button } from '@/shared/components/ui/Button';
@@ -16,18 +16,18 @@ export function ObediencePage() {
   const today = toIsoDate(new Date());
   const { openAction } = useQuickActions();
   const { data: exercises = [], isError } = useExercises(today);
-  const { data: dashboard } = useDashboard(today);
-  const { data: goals } = useGoals();
+  const { data: dashboard } = useDashboard();
+  const { data: commands = [] } = useCommands();
   const [command, setCommand] = useState('Assis');
 
-  const attempts = exercises.filter((exercise) => exercise.command === command);
+  const attempts = exercises.filter((exercise) => exercise.commandName === command);
   const successes = attempts.filter((exercise) => exercise.success).length;
   const entries = exercises.map((exercise) => {
     const duration = exercise.aloneMinutes === null ? '' : ` ${formatDuration(exercise.aloneMinutes)}`;
     return {
       id: exercise.id,
-      title: `${exercise.command}${duration} · ${exercise.success ? 'réussi' : 'raté'}`,
-      detail: exercise.note,
+      title: `${exercise.commandName ?? 'Seul'}${duration} · ${exercise.success ? 'réussi' : 'raté'}`,
+      detail: exercise.note ?? '',
     };
   });
 
@@ -45,17 +45,17 @@ export function ObediencePage() {
       <SplitLayout
         main={
           <Card>
-            <ChipPicker label="Commande suivie" options={goals?.commands ?? []} value={command} onChange={setCommand} />
+            <ChipPicker label="Commande suivie" options={commands.map((item) => item.name)} value={command} onChange={setCommand} />
             <p className="flex items-baseline justify-between">
               <span className="font-extrabold">{command}</span>
               <span className="text-[13px]">Réussite du jour : {successes} / {attempts.length}</span>
             </p>
-            {dashboard?.nextSolitudeMinutes && (
+            {dashboard?.solitude.nextMinutes && (
               <div>
                 <p className="mb-2 text-[13px] font-bold">Durée seul</p>
-                <ProgressBar label="Durée seul" value={(dashboard.currentSolitudeMinutes / dashboard.nextSolitudeMinutes) * 100} />
+                <ProgressBar label="Durée seul" value={((dashboard.solitude.reachedMinutes ?? 0) / dashboard.solitude.nextMinutes) * 100} />
                 <p className="mt-1.5 text-[13px] font-semibold">
-                  {formatDuration(dashboard.currentSolitudeMinutes)} / {formatDuration(dashboard.nextSolitudeMinutes)} · palier suivant
+                  {formatDuration((dashboard.solitude.reachedMinutes ?? 0))} / {formatDuration(dashboard.solitude.nextMinutes)} · palier suivant
                 </p>
               </div>
             )}
