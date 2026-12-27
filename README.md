@@ -14,7 +14,8 @@ npm run dev
 
 `npm run dev` appelle le back ([puphub-back](https://github.com/TheoRondoux/puphub-back)) sur
 `http://127.0.0.1:8080` par le proxy de Vite. En local il n'y a pas Authelia : le proxy
-envoie lui-même l'en-tête `Remote-User` (`dev`). Variables possibles dans `.env.local` :
+envoie lui-même l'en-tête `Remote-User`. `DEV_REMOTE_USER` est obligatoire sans le mock
+(le serveur de développement s'arrête sinon). Variables, dans `.env` ou `.env.local` :
 
 | Variable | Rôle |
 | --- | --- |
