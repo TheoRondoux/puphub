@@ -1,6 +1,7 @@
 import { IconBellRinging } from '@tabler/icons-react';
 import { Link } from 'react-router';
-import { useDashboard, usePhoto } from '@/api/queries';
+import { useDashboard } from '@/api/dashboard/queries';
+import { usePhoto } from '@/api/puppyPhoto/queries';
 import logoMark from '@/assets/logo-mark.png';
 import { QuickActionBar } from '@/pages/home/components/QuickActionBar';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';

@@ -1,4 +1,4 @@
-import type { Achievement } from '../src/api/types';
+import type { Achievement } from '../src/api/achievement/types';
 import { EMPTY_DASHBOARD, expect, mockApi, test } from './fixtures';
 
 test('records a need from the home page', async ({ page }) => {

@@ -1,12 +1,12 @@
 import { IconDroplet, IconPaw } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
-import { useCreateNeed } from '@/api/queries';
+import { useCreateNeed } from '@/api/need/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Segmented } from '@/shared/components/ui/Segmented';
 import { toIsoDate, toTime } from '@/shared/lib/format';
-import type { NeedType } from '@/api/types';
+import type { NeedType } from '@/api/need/types';
 
 export function NeedForm({ onSaved }: { onSaved?: () => void }) {
   const createNeed = useCreateNeed();

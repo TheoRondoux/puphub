@@ -1,7 +1,7 @@
 import { IconCheck, IconPaw } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { usePhoto } from '@/api/queries';
+import { usePhoto } from '@/api/puppyPhoto/queries';
 import { ProfileForm } from '@/shared/components/forms/ProfileForm';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';

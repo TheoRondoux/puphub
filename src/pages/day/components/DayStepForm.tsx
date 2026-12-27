@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useDeleteDayStep, useSaveDayStep } from '@/api/queries';
+import { useDeleteDayStep, useSaveDayStep } from '@/api/day/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Segmented } from '@/shared/components/ui/Segmented';
-import type { DayStep, StepStatus, StepCategory } from '@/api/types';
+import type { DayStep, StepStatus, StepCategory } from '@/api/day/types';
 
 interface DayStepFormProps {
   /** Absent when creating a new step. */

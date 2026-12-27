@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Puppy } from '@/api/types';
+import type { Puppy } from '@/api/puppy/types';
 
 export const PuppyContext = createContext<Puppy | null>(null);
 

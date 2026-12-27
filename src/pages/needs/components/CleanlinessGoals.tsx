@@ -1,13 +1,13 @@
 import { IconMoon, IconSun } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
-import { useGoals, useUpdateGoals } from '@/api/queries';
+import { useGoals, useUpdateGoals } from '@/api/goal/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { Card } from '@/shared/components/ui/Card';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Modal } from '@/shared/components/ui/Modal';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
-import type { Goals } from '@/api/types';
+import type { Goals } from '@/api/goal/types';
 
 /** Limits set by the back end. */
 const MIN_STREAK = 1;

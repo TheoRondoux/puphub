@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import type { Dashboard, Puppy } from '../src/api/types';
+import type { Dashboard } from '../src/api/dashboard/types';
+import type { Puppy } from '../src/api/puppy/types';
 
 export const PUPPY: Puppy = {
   id: 1,

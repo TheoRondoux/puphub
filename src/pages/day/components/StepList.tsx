@@ -1,6 +1,6 @@
 import { IconCheck } from '@tabler/icons-react';
 import { getStepTitle, statusLabels, stepIcons } from '@/shared/dayStep';
-import type { DayStep, StepStatus } from '@/api/types';
+import type { DayStep, StepStatus } from '@/api/day/types';
 
 const statusClasses: Record<StepStatus, string> = {
   TODO: 'border-caramel bg-milk',

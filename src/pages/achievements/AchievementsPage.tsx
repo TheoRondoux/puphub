@@ -1,13 +1,13 @@
 import { IconTrophy } from '@tabler/icons-react';
 import { Link } from 'react-router';
-import { useAchievements } from '@/api/queries';
+import { useAchievements } from '@/api/achievement/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { AchievementCard } from '@/pages/achievements/components/AchievementCard';
 import { getAchievementKey } from '@/shared/achievements';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { ProgressBar } from '@/shared/components/ui/ProgressBar';
 import { usePuppy } from '@/shared/puppy/puppyContext';
-import type { AchievementCategory } from '@/api/types';
+import type { AchievementCategory } from '@/api/achievement/types';
 
 const categories: { value: AchievementCategory; title: string }[] = [
   { value: 'CLEANLINESS', title: 'Propreté' },

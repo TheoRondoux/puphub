@@ -1,4 +1,4 @@
-import { useDashboard } from '@/api/queries';
+import { useDashboard } from '@/api/dashboard/queries';
 import { QuickActionBar } from '@/pages/home/components/QuickActionBar';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { formatLongDate } from '@/shared/lib/format';

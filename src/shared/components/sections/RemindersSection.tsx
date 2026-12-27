@@ -1,10 +1,10 @@
 import { IconBellRinging, IconClock, IconDogBowl, IconMoon, IconWalk } from '@tabler/icons-react';
-import { useReminders, useUpdateReminders } from '@/api/queries';
+import { useReminders, useUpdateReminders } from '@/api/reminderSettings/queries';
 import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Tag } from '@/shared/components/ui/Tag';
 import { Toggle } from '@/shared/components/ui/Toggle';
-import type { ReminderSettings } from '@/api/types';
+import type { ReminderSettings } from '@/api/reminderSettings/types';
 
 type ToggleKey = 'walkReminderEnabled' | 'mealReminderEnabled' | 'solitudeReminderEnabled' | 'quietHoursEnabled';
 

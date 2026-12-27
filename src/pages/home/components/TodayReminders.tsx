@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Card } from '@/shared/components/ui/Card';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
 import { getStepTitle, stepIcons } from '@/shared/dayStep';
-import type { DayStep } from '@/api/types';
+import type { DayStep } from '@/api/day/types';
 
 export function TodayReminders({ steps }: { steps: DayStep[] }) {
   return (

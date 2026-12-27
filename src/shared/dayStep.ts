@@ -1,5 +1,5 @@
 import { IconCalendarEvent, IconClock, IconDogBowl, IconPaw, IconWalk, type Icon } from '@tabler/icons-react';
-import type { DayStep, StepCategory, StepStatus, StepTitleCode } from '@/api/types';
+import type { DayStep, StepCategory, StepStatus, StepTitleCode } from '@/api/day/types';
 
 export const stepIcons: Record<StepCategory, Icon> = {
   MEAL: IconDogBowl,

@@ -1,5 +1,6 @@
 import { IconCheck, IconClock, IconLock, IconPaw } from '@tabler/icons-react';
-import { useAddCommand, useAddSolitudeStep, useCommands, useSolitudeSteps } from '@/api/queries';
+import { useAddCommand, useCommands } from '@/api/command/queries';
+import { useAddSolitudeStep, useSolitudeSteps } from '@/api/solitudeStep/queries';
 import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Tag } from '@/shared/components/ui/Tag';

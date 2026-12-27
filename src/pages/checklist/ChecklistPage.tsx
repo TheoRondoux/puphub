@@ -1,4 +1,4 @@
-import { useAddChecklistItem, useChecklist, useUpdateChecklistItem } from '@/api/queries';
+import { useAddChecklistItem, useChecklist, useUpdateChecklistItem } from '@/api/checklist/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { AddDialog } from '@/shared/components/ui/AddDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';

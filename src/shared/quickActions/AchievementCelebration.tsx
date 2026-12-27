@@ -1,6 +1,7 @@
 import { IconTrophy } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useAcknowledgeAchievement, useDashboard } from '@/api/queries';
+import { useAcknowledgeAchievement } from '@/api/achievement/queries';
+import { useDashboard } from '@/api/dashboard/queries';
 import { getAchievementKey, getAchievementTitle } from '@/shared/achievements';
 import { Button, ButtonLink } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';

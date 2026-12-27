@@ -1,5 +1,5 @@
 import { IconPlus } from '@tabler/icons-react';
-import { useNeeds } from '@/api/queries';
+import { useNeeds } from '@/api/need/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { CleanlinessGoals } from '@/pages/needs/components/CleanlinessGoals';
 import { Button } from '@/shared/components/ui/Button';

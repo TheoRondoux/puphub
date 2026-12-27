@@ -1,6 +1,6 @@
-import type { DayStep } from '@/api/types';
+import type { DayStep } from '@/api/day/types';
 import { useState } from 'react';
-import { useDay } from '@/api/queries';
+import { useDay } from '@/api/day/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { DayStepForm } from '@/pages/day/components/DayStepForm';
 import { StepList } from '@/pages/day/components/StepList';

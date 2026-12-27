@@ -1,6 +1,6 @@
 import { IconClock, IconHome, IconMoon, IconPaw, IconSun, IconTrophy, IconWalk, type Icon } from '@tabler/icons-react';
 import { formatDuration, formatShortDate } from '@/shared/lib/format';
-import type { Achievement } from '@/api/types';
+import type { Achievement } from '@/api/achievement/types';
 
 /** The back end sends codes only: titles and icons are chosen here. */
 const commandIcons: Record<string, Icon> = { 'Au pied': IconWalk, Panier: IconHome };

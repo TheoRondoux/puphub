@@ -1,11 +1,11 @@
 import { IconPaw } from '@tabler/icons-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { useSavePuppy } from '@/api/queries';
+import { useSavePuppy } from '@/api/puppy/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { toIsoDate } from '@/shared/lib/format';
-import type { Puppy } from '@/api/types';
+import type { Puppy } from '@/api/puppy/types';
 
 /** Limit set by the back end. */
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;

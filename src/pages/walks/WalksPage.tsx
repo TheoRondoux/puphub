@@ -1,5 +1,5 @@
 import { IconPlus } from '@tabler/icons-react';
-import { useWalks } from '@/api/queries';
+import { useWalks } from '@/api/walk/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { Button } from '@/shared/components/ui/Button';
 import { QueryError } from '@/shared/components/ui/Feedback';

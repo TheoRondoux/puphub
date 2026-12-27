@@ -36,7 +36,7 @@ src/
     forms/             formulaires utilisés par plusieurs pages et les modales
     sections/          blocs utilisés par plusieurs pages
   shared/              helpers, actions rapides
-  api/                 appels TanStack Query et types
+  api/<contrôleur>/    appels TanStack Query et types, un dossier par contrôleur du back
 ```
 
 L'alias `@/` désigne `src/`.
@@ -59,4 +59,5 @@ Si Chromium est déjà installé ailleurs : `PLAYWRIGHT_CHROMIUM_PATH=/chemin/ve
 ## API
 
 Le contrat est celui de puphub-back (`/api/v1/puppies/...`). Les types de
-`src/api/types.ts` reprennent ses DTO, les appels sont dans `src/api/queries.ts`.
+`src/api/<contrôleur>/types.ts` reprennent ses DTO, les appels sont dans
+le `queries.ts` voisin. `client.ts` et `hooks.ts` sont communs.

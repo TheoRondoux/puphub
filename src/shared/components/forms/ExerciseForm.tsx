@@ -1,6 +1,7 @@
 import { IconCheck } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
-import { useCommands, useCreateExercise } from '@/api/queries';
+import { useCommands } from '@/api/command/queries';
+import { useCreateExercise } from '@/api/exercise/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { ChipPicker } from '@/shared/components/ui/ChipPicker';
 import { MutationError } from '@/shared/components/ui/Feedback';

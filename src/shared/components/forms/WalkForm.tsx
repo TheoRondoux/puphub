@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useCreateWalk } from '@/api/queries';
+import { useCreateWalk } from '@/api/walk/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';

@@ -1,5 +1,5 @@
 import { formatDuration } from '@/shared/lib/format';
-import type { Dashboard } from '@/api/types';
+import type { Dashboard } from '@/api/dashboard/types';
 import type { ReactNode } from 'react';
 
 function Stat({ label, value, detail, highlighted = false }: { label: string; value: ReactNode; detail: string; highlighted?: boolean }) {

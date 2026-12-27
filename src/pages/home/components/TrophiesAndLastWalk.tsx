@@ -3,7 +3,8 @@ import { describeAchievement, getAchievementKey, getAchievementTitle } from '@/s
 import { Card } from '@/shared/components/ui/Card';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
 import { formatDuration } from '@/shared/lib/format';
-import type { Achievement, Walk } from '@/api/types';
+import type { Achievement } from '@/api/achievement/types';
+import type { Walk } from '@/api/walk/types';
 
 interface TrophiesAndLastWalkProps {
   achievements: Achievement[];

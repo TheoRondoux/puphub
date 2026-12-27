@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ApiError } from '@/api/client';
-import { useOwnPuppy } from '@/api/queries';
+import { useOwnPuppy } from '@/api/puppy/queries';
 import logo from '@/assets/logo-mark.png';
 import { ProfileForm } from '@/shared/components/forms/ProfileForm';
 import { Button } from '@/shared/components/ui/Button';

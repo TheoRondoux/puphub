@@ -1,4 +1,4 @@
-import type { DayStep } from '../src/api/types';
+import type { DayStep } from '../src/api/day/types';
 import { expect, mockApi, test } from './fixtures';
 
 const lunch: DayStep = {

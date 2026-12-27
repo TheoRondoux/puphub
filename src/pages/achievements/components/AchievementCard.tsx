@@ -1,7 +1,7 @@
 import { IconCheck, IconLock } from '@tabler/icons-react';
 import { describeAchievement, getAchievementIcon, getAchievementTitle } from '@/shared/achievements';
 import { ProgressBar } from '@/shared/components/ui/ProgressBar';
-import type { Achievement, AchievementStatus } from '@/api/types';
+import type { Achievement, AchievementStatus } from '@/api/achievement/types';
 
 const statusClasses: Record<AchievementStatus, string> = {
   UNLOCKED: 'bg-unlocked border-ochre',

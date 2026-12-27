@@ -1,6 +1,7 @@
 import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useCommands, useExercises } from '@/api/queries';
+import { useCommands } from '@/api/command/queries';
+import { useExercises } from '@/api/exercise/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
 import { Button } from '@/shared/components/ui/Button';

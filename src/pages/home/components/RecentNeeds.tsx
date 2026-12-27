@@ -1,7 +1,7 @@
 import { getTimePart } from '@/shared/lib/format';
 import { Card } from '@/shared/components/ui/Card';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
-import type { Need } from '@/api/types';
+import type { Need } from '@/api/need/types';
 
 export function RecentNeeds({ needs }: { needs: Need[] }) {
   return (
