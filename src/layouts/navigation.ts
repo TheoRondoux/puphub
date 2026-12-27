@@ -12,7 +12,7 @@ import {
 const home = { to: '/', Icon: IconHome };
 const needs = { to: '/needs', label: 'Besoins', Icon: IconDroplet };
 const walks = { to: '/walks', label: 'Balades', Icon: IconWalk };
-const obedience = { to: '/obedience', label: 'Obéissance', Icon: IconPaw };
+const obedience = { to: '/obedience', label: 'Exercices', Icon: IconPaw };
 const achievements = { to: '/achievements', label: 'Succès', Icon: IconTrophy };
 
 export const sidebarLinks = [

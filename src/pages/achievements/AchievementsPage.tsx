@@ -12,7 +12,7 @@ import type { AchievementCategory } from '@/api/types';
 const categories: { value: AchievementCategory; title: string }[] = [
   { value: 'CLEANLINESS', title: 'Propreté' },
   { value: 'SOLITUDE', title: 'Solitude' },
-  { value: 'OBEDIENCE', title: 'Obéissance' },
+  { value: 'OBEDIENCE', title: 'Exercices' },
   { value: 'FINAL', title: 'Trophée final' },
 ];
 

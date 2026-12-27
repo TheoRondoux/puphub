@@ -31,8 +31,8 @@ export function ObediencePage() {
 
   return (
     <PageLayout
-      title="Obéissance"
-      subtitle="Exercice d'apprentissage"
+      title="Exercices"
+      subtitle="Les commandes en apprentissage"
       action={
         <Button variant="accent" onClick={() => openAction('exercise', { command, commandsOnly: true })}>
           <IconPlus size={16} aria-hidden />
