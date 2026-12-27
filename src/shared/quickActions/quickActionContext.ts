@@ -2,9 +2,16 @@ import { createContext, useContext } from 'react';
 
 export type QuickAction = 'need' | 'walk' | 'exercise';
 
+export interface ExerciseOptions {
+  /** Preselects the command practised. */
+  command?: string;
+  /** Leaves out the time spent alone. */
+  commandsOnly?: boolean;
+}
+
 interface QuickActionContextValue {
-  /** `command` preselects the one practised in the exercise dialog. */
-  openAction: (action: QuickAction, command?: string) => void;
+  /** `options` only apply to the exercise dialog. */
+  openAction: (action: QuickAction, options?: ExerciseOptions) => void;
 }
 
 export const QuickActionContext = createContext<QuickActionContextValue | null>(null);

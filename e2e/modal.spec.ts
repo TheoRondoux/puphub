@@ -43,3 +43,14 @@ test('opens every page form in a dialog', async ({ page }) => {
     await expect(page.getByRole('dialog', { name: dialog }).locator('form')).toBeVisible();
   }
 });
+
+test('keeps the time spent alone out of the obedience page', async ({ page }) => {
+  await page.goto('/obedience');
+  await expect(page.getByRole('region', { name: 'Ce jour' }).getByText('Assis · réussi')).toBeVisible();
+  await expect(page.getByText(/seul/i)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Nouvel exercice' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nouvel exercice' });
+  await expect(dialog.getByRole('button', { name: 'Couché' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Seul' })).toHaveCount(0);
+});

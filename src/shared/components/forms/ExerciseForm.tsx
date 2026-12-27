@@ -12,10 +12,12 @@ const ALONE = 'Seul';
 
 interface ExerciseFormProps {
   initialCommand?: string;
+  /** Leaves out the time spent alone. */
+  commandsOnly?: boolean;
   onSaved?: () => void;
 }
 
-export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
+export function ExerciseForm({ initialCommand, commandsOnly = false, onSaved }: ExerciseFormProps) {
   const { data: commands = [] } = useCommands();
   const createExercise = useCreateExercise();
   const [command, setCommand] = useState(initialCommand ?? 'Assis');
@@ -45,7 +47,7 @@ export function ExerciseForm({ initialCommand, onSaved }: ExerciseFormProps) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <ChipPicker
         label="Commande travaillée"
-        options={[...commands.map((item) => item.name), ALONE]}
+        options={[...commands.map((item) => item.name), ...(commandsOnly ? [] : [ALONE])]}
         value={command}
         onChange={setCommand}
       />
