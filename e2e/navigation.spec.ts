@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, mockApi, test } from './fixtures';
 
 const pages = [
   { link: 'Besoins', heading: 'Suivi des besoins' },
@@ -10,6 +10,7 @@ const pages = [
 test('reaches the main pages without script errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await mockApi(page);
   await page.goto('/');
 
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });

@@ -22,7 +22,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev -- --port 5199 --strictPort',
     url: 'http://localhost:5199',
-    env: { VITE_API_MOCK: 'true' },
     reuseExistingServer: !process.env.CI,
   },
 });

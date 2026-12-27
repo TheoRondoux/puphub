@@ -14,17 +14,16 @@ npm run dev
 
 `npm run dev` appelle le back ([puphub-back](https://github.com/TheoRondoux/puphub-back)) sur
 `http://127.0.0.1:8080` par le proxy de Vite. En local il n'y a pas Authelia : le proxy
-envoie lui-même l'en-tête `Remote-User`. `DEV_REMOTE_USER` est obligatoire sans le mock
+envoie lui-même l'en-tête `Remote-User`. `DEV_REMOTE_USER` est obligatoire
 (le serveur de développement s'arrête sinon). Variables, dans `.env` ou `.env.local` :
 
 | Variable | Rôle |
 | --- | --- |
 | `API_URL` | Adresse du back |
 | `DEV_REMOTE_USER` | Compte envoyé au back en développement |
-| `VITE_API_MOCK=true` | API simulée dans le navigateur (MSW, `src/mocks/`), sans back |
 
-Le build de production (`npm run build`) n'utilise jamais le mock : il attend l'API sous
-`/api`, derrière le reverse proxy qui authentifie.
+En production (`npm run build`), l'application attend l'API sous `/api`, derrière le
+reverse proxy qui authentifie.
 
 ## Organisation
 
@@ -38,12 +37,14 @@ src/
     sections/          blocs utilisés par plusieurs pages
   shared/              helpers, actions rapides
   api/                 appels TanStack Query et types
-  mocks/               API simulée
 ```
 
 L'alias `@/` désigne `src/`.
 
 ## Tests
+
+Les tests Playwright ne demandent pas de back : ils répondent eux-mêmes aux appels de l'API
+(chaque fichier de `e2e/` déclare ses réponses).
 
 ```bash
 npx playwright install chromium

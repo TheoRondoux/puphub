@@ -1,4 +1,17 @@
-import { expect, test } from './fixtures';
+import { expect, mockApi, test } from './fixtures';
+
+const commands = ['Assis', 'Couché'].map((name, index) => ({ id: index + 1, name, recentSuccesses: 0, recentAttempts: 0 }));
+const session = { success: true, occurredAt: '2026-12-27T10:00:00', note: null };
+
+test.beforeEach(async ({ page }) => {
+  await mockApi(page, {
+    'GET commands': commands,
+    'GET exercises': [
+      { ...session, id: 1, commandId: 1, commandName: 'Assis', aloneMinutes: null },
+      { ...session, id: 2, commandId: null, commandName: null, aloneMinutes: 30 },
+    ],
+  });
+});
 
 test('animates dialogs when they open and close', async ({ page }) => {
   await page.goto('/');
