@@ -1,5 +1,5 @@
 import { IconX } from '@tabler/icons-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from 'react';
 
 /** Plays the closing animation, closes the dialog, then runs `after`. */
 export type CloseModal = (after?: () => void) => void;
@@ -18,14 +18,20 @@ const animationClass = [
   'motion-safe:backdrop:animate-fade-in motion-safe:data-closing:backdrop:animate-fade-out',
 ].join(' ');
 
+/** How far down the handle must be pulled to close the sheet, in pixels. */
+const DRAG_TO_CLOSE = 80;
+
 /** Centred window on large screens, bottom sheet on phones. */
 export function Modal({ title, onClose, children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const dragStartRef = useRef<number | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();
+    // Otherwise the browser focuses the first button, the close cross.
+    dialog?.focus();
     return () => dialog?.close();
   }, []);
 
@@ -39,9 +45,35 @@ export function Modal({ title, onClose, children }: ModalProps) {
     after?.();
   };
 
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    dragStartRef.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  // The sheet follows the finger, downwards only.
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog || dragStartRef.current === null) return;
+    dialog.style.transition = 'none';
+    dialog.style.translate = `0 ${Math.max(0, event.clientY - dragStartRef.current)}px`;
+  };
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog || dragStartRef.current === null) return;
+    const distance = event.clientY - dragStartRef.current;
+    dragStartRef.current = null;
+    dialog.style.transition = '';
+    // When closing, the offset stays so that the sheet leaves from where it was dropped.
+    if (event.type === 'pointerup' && distance > DRAG_TO_CLOSE) close();
+    else dialog.style.translate = '';
+  };
+
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -51,10 +83,21 @@ export function Modal({ title, onClose, children }: ModalProps) {
       onClose={(event) => {
         if (!event.currentTarget.open) onClose();
       }}
-      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-milk px-5 pt-3 pb-[max(env(safe-area-inset-bottom),24px)] text-ink backdrop:bg-night/60 sm:my-auto sm:max-w-[520px] sm:rounded-[22px] sm:p-[22px] ${animationClass}`}
+      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-milk px-5 pt-3 pb-[max(env(safe-area-inset-bottom),24px)] text-ink outline-none backdrop:bg-night/60 sm:my-auto sm:max-w-[520px] sm:rounded-[22px] sm:p-[22px] motion-safe:transition-[translate] ${animationClass}`}
     >
       <div className="flex flex-col gap-3">
-        <div aria-hidden className="h-[5px] w-11 self-center rounded-full bg-caramel sm:hidden" />
+        {/* The touch area is larger than the visible bar. */}
+        <div
+          aria-hidden
+          data-testid="sheet-handle"
+          onPointerDown={startDrag}
+          onPointerMove={drag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          className="-mx-5 -my-3 flex touch-none justify-center py-3 sm:hidden"
+        >
+          <div className="h-[5px] w-11 rounded-full bg-caramel" />
+        </div>
         <div className="flex items-center justify-between">
           <h2 id={titleId} className="text-[22px] font-extrabold">
             {title}
