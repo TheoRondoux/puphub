@@ -15,7 +15,7 @@ export function ChecklistPage() {
       <ul className="mb-2.5 flex flex-col gap-2.5">
         {items.map((item) => (
           <li key={item.id}>
-            <label className="flex items-center gap-3.5 rounded-2xl border-2 border-dashed border-caramel bg-milk px-4 py-4 font-bold">
+            <label className="flex items-center gap-3.5 rounded-2xl border border-caramel bg-milk px-4 py-4 font-bold">
               <input
                 type="checkbox"
                 checked={item.checked}
