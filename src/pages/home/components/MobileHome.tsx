@@ -67,7 +67,7 @@ export function MobileHome() {
           {highlighted.map((achievement) => (
             <li
               key={getAchievementKey(achievement)}
-              className={`rounded-2xl p-3 ${achievement.status === 'UNLOCKED' ? 'bg-brand' : 'border-2 border-dashed border-caramel'}`}
+              className={`rounded-2xl p-3 ${achievement.status === 'UNLOCKED' ? 'bg-caramel' : 'border-2 border-dashed border-caramel'}`}
             >
               <div className="font-extrabold">{getAchievementTitle(achievement)}</div>
               <div className="mt-1 text-xs">{achievement.status === 'UNLOCKED' ? 'Débloqué' : `En cours · ${achievement.progressPercent} %`}</div>

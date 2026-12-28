@@ -4,7 +4,7 @@ import { ProgressBar } from '@/shared/components/ui/ProgressBar';
 import type { Achievement, AchievementStatus } from '@/api/achievement/types';
 
 const statusClasses: Record<AchievementStatus, string> = {
-  UNLOCKED: 'bg-unlocked border-ochre',
+  UNLOCKED: 'bg-caramel border-ochre',
   IN_PROGRESS: 'border-2 border-dashed border-ochre bg-milk',
   NOT_STARTED: 'border-sand bg-milk',
   LOCKED: 'border-sand bg-milk',

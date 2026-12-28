@@ -25,7 +25,7 @@ export function AchievementCelebration() {
       {(close) => (
         <>
           <div className="flex flex-col items-center gap-2.5 text-center">
-            <div className="bg-unlocked grid size-24 place-items-center rounded-full border-2 border-ochre text-ochre">
+            <div className="bg-caramel grid size-24 place-items-center rounded-full border-2 border-ochre text-ochre">
               <IconTrophy size={44} aria-hidden />
             </div>
             <p className="text-2xl font-extrabold">{getAchievementTitle(achievement)}</p>

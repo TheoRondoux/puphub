@@ -19,7 +19,7 @@ export function TrophiesAndLastWalk({ achievements, lastWalk }: TrophiesAndLastW
         {achievements.map((achievement) => (
           <li
             key={getAchievementKey(achievement)}
-            className={`rounded-2xl p-3.5 ${achievement.status === 'UNLOCKED' ? 'bg-brand' : 'border-2 border-dashed border-caramel'}`}
+            className={`rounded-2xl p-3.5 ${achievement.status === 'UNLOCKED' ? 'bg-caramel' : 'border-2 border-dashed border-caramel'}`}
           >
             <div className="font-extrabold">{getAchievementTitle(achievement)}</div>
             <div className="text-[13px]">{describeAchievement(achievement)}</div>
