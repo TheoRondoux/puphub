@@ -23,7 +23,7 @@ export function BottomNav() {
               {/* Pill behind the icon: the selected tab must not rely on a shade of text alone. */}
               <span
                 className={`grid h-8 w-14 place-items-center rounded-full motion-safe:transition-colors ${
-                  isActive ? 'bg-ochre' : ''
+                  isActive ? 'bg-caramel text-ink' : ''
                 }`}
               >
                 <Icon size={22} aria-hidden />

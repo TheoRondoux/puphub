@@ -36,7 +36,7 @@ export function GoalsSection() {
         {solitudeSteps.map((step) => (
           <span
             key={step.id}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold ${step.reached ? 'bg-unlocked border-ochre' : 'border-sand bg-milk'}`}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold ${step.reached ? 'border-ochre bg-caramel' : 'border-sand bg-milk'}`}
           >
             {formatDuration(step.minutes)}
             {step.reached ? <IconCheck size={16} aria-label="Débloqué" /> : <IconLock size={16} aria-label="Verrouillé" />}

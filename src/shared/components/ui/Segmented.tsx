@@ -16,7 +16,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-extrabold aria-pressed:bg-ochre aria-pressed:text-cream"
+          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-extrabold aria-pressed:bg-caramel"
         >
           {option.label}
         </button>

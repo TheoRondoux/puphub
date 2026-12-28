@@ -17,7 +17,7 @@ export function Sidebar() {
             end
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-xl px-3.5 py-3 ${
-                isActive ? 'bg-ochre font-bold text-cream' : 'font-semibold text-caramel hover:bg-ink'
+                isActive ? 'bg-caramel font-bold text-ink' : 'font-semibold text-caramel hover:bg-ink'
               }`
             }
           >

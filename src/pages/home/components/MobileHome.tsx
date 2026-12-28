@@ -47,7 +47,7 @@ export function MobileHome() {
         </div>
       </header>
 
-      <section className="bg-brand rounded-[20px] p-5">
+      <section className="rounded-[20px] bg-caramel p-5">
         <div className="text-sm font-bold">Prochaine sortie</div>
         <div className="text-3xl font-extrabold">{nextWalk?.plannedTime ?? 'Aucune'}</div>
         {nextWalk && <div className="text-sm">{getStepTitle(nextWalk)}{nextWalk.location && ` · ${nextWalk.location}`}</div>}

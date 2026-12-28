@@ -1,10 +1,10 @@
 const variants = {
   /** Main action of a form or dialog. */
-  primary: 'bg-brand border-transparent font-extrabold',
+  primary: 'border-caramel bg-caramel font-extrabold',
   /** Destructive or dismissive action. */
   secondary: 'border-ochre bg-transparent font-bold text-ochre',
   /** Solid highlight among neutral buttons. */
-  accent: 'border-ochre bg-ochre font-bold text-cream',
+  accent: 'border-caramel bg-caramel font-bold',
   neutral: 'border-caramel bg-milk font-bold',
 };
 

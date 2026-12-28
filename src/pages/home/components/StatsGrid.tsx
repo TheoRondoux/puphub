@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 function Stat({ label, value, detail, highlighted = false }: { label: string; value: ReactNode; detail: string; highlighted?: boolean }) {
   return (
-    <div className={highlighted ? 'bg-brand rounded-[18px] p-5' : 'card p-5'}>
+    <div className={highlighted ? 'rounded-[18px] bg-caramel p-5' : 'card p-5'}>
       <div className="text-sm font-semibold">{label}</div>
       <div className={`mt-1.5 text-[40px] leading-tight font-extrabold ${highlighted ? '' : 'text-ochre'}`}>{value}</div>
       <div className="text-sm">{detail}</div>
