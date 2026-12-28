@@ -42,6 +42,13 @@ src/
 
 L'alias `@/` désigne `src/`.
 
+## Écran d'accueil
+
+L'application s'installe depuis Safari (iOS) ou Chrome (Android) : manifeste dans
+`public/manifest.webmanifest`, icônes dans `public/icons/`, balises dans `index.html`.
+L'installation demande HTTPS. Derrière Authelia, vérifier que l'icône s'affiche sur iOS ;
+sinon, autoriser `/icons/` sans connexion.
+
 ## Tests
 
 Les tests Playwright ne demandent pas de back : ils répondent eux-mêmes aux appels de l'API

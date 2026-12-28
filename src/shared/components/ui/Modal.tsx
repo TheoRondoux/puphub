@@ -51,7 +51,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
       onClose={(event) => {
         if (!event.currentTarget.open) onClose();
       }}
-      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-milk px-5 pt-3 pb-6 text-ink backdrop:bg-night/60 sm:my-auto sm:max-w-[520px] sm:rounded-[22px] sm:p-[22px] ${animationClass}`}
+      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-milk px-5 pt-3 pb-[max(env(safe-area-inset-bottom),24px)] text-ink backdrop:bg-night/60 sm:my-auto sm:max-w-[520px] sm:rounded-[22px] sm:p-[22px] ${animationClass}`}
     >
       <div className="flex flex-col gap-3">
         <div aria-hidden className="h-[5px] w-11 self-center rounded-full bg-caramel sm:hidden" />
