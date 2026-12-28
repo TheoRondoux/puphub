@@ -1,9 +1,10 @@
-import { IconBellRinging } from '@tabler/icons-react';
+import { IconBellRinging, IconTrophy } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { useDashboard } from '@/api/dashboard/queries';
 import { usePhoto } from '@/api/puppyPhoto/queries';
 import logoMark from '@/assets/logo-mark.png';
 import { QuickActionBar } from '@/pages/home/components/QuickActionBar';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { getAchievementKey, getAchievementTitle } from '@/shared/achievements';
 import { getStepTitle, stepIcons } from '@/shared/dayStep';
@@ -20,7 +21,6 @@ export function MobileHome() {
 
   const { upcomingSteps, cleanliness, solitude } = dashboard;
   const nextWalk = upcomingSteps.find((step) => step.category === 'WALK');
-  const cleanlinessRate = cleanliness.totalToday ? (cleanliness.outdoorToday / cleanliness.totalToday) * 100 : 0;
   const main = dashboard.achievements.filter(
     (achievement) => achievement.category === 'CLEANLINESS' || achievement.category === 'SOLITUDE',
   );
@@ -50,11 +50,7 @@ export function MobileHome() {
       <section className="rounded-[20px] bg-caramel p-5">
         <div className="text-sm font-bold">Prochaine sortie</div>
         <div className="text-3xl font-extrabold">{nextWalk?.plannedTime ?? 'Aucune'}</div>
-        {nextWalk && <div className="text-sm">{getStepTitle(nextWalk)}{nextWalk.location && ` · ${nextWalk.location}`}</div>}
-        <div aria-hidden className="mt-4 h-2 rounded-full bg-ink/20">
-          <div className="h-2 rounded-full bg-ink" style={{ width: `${cleanlinessRate}%` }} />
-        </div>
-        <div className="mt-1.5 text-[13px] font-semibold">
+        <div className="mt-4 text-[13px] font-semibold">
           Propreté du jour : {cleanliness.outdoorToday} / {cleanliness.totalToday} · Solitude : {formatDuration(solitude.reachedMinutes ?? 0)}
         </div>
       </section>
@@ -63,7 +59,8 @@ export function MobileHome() {
 
       <section>
         <h2 className="mb-2.5 text-lg font-extrabold">Succès</h2>
-        <ul className="grid grid-cols-3 gap-2.5">
+        {highlighted.length === 0 && <EmptyState Icon={IconTrophy} title="Aucun succès en cours" />}
+        <ul className="grid grid-cols-3 gap-2.5 empty:hidden">
           {highlighted.map((achievement) => (
             <li
               key={getAchievementKey(achievement)}
@@ -81,8 +78,8 @@ export function MobileHome() {
           <IconBellRinging size={20} aria-hidden className="text-ink" />
           Rappels à venir
         </h2>
-        <Link to="/day" className="text-sm font-bold text-ink underline">Voir et modifier ma journée</Link>
-        <ul className="flex flex-col gap-2">
+        {upcomingSteps.length === 0 && <EmptyState Icon={IconBellRinging} title="Plus rien de prévu aujourd'hui" />}
+        <ul className="flex flex-col gap-2 empty:hidden">
           {upcomingSteps.slice(0, 3).map((step) => {
             const Icon = stepIcons[step.category];
             return (
@@ -94,6 +91,7 @@ export function MobileHome() {
             );
           })}
         </ul>
+        <Link to="/day" className="self-end text-sm font-bold text-ink underline">Voir et modifier ma journée</Link>
       </section>
     </div>
   );

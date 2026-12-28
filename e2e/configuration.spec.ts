@@ -52,6 +52,50 @@ test('configures reminders and goals', async ({ page }) => {
   await expect(page.getByText('Donne la patte')).toBeVisible();
 });
 
+test('edits reminders', async ({ page }) => {
+  let reminders = {
+    walkTimes: ['08:00', '12:00'],
+    mealTimes: ['07:30'],
+    walkReminderEnabled: true,
+    walkReminderMinutesBefore: 10,
+    mealReminderEnabled: true,
+    solitudeReminderEnabled: true,
+    solitudeTime: '16:00',
+    quietHoursEnabled: true,
+    quietStart: '22:00',
+    quietEnd: '07:00',
+  };
+  await mockApi(page, {
+    'GET reminder-settings': () => reminders,
+    'PUT reminder-settings': (settings) => (reminders = settings),
+  });
+  await page.goto('/reminders');
+
+  await page.getByRole('button', { name: 'Modifier la sortie de 08:00' }).click();
+  let dialog = page.getByRole('dialog', { name: 'Modifier la sortie' });
+  await dialog.getByLabel('Heure de sortie').fill('13:15');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('button', { name: 'Modifier la sortie de 13:15' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Modifier la sortie de 08:00' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Modifier le repas de 07:30' }).click();
+  dialog = page.getByRole('dialog', { name: 'Modifier le repas' });
+  await dialog.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(page.getByRole('button', { name: 'Modifier le repas de 07:30' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Modifier : Silence la nuit' }).click();
+  dialog = page.getByRole('dialog', { name: 'Silence la nuit' });
+  await dialog.getByLabel('Début').fill('23:00');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('De 23:00 à 07:00')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Modifier : Rappels de sortie' }).click();
+  dialog = page.getByRole('dialog', { name: 'Rappels de sortie' });
+  await dialog.getByLabel('Minutes avant la sortie').fill('15');
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('15 min avant chaque sortie')).toBeVisible();
+});
+
 test('adds and ticks checklist items', async ({ page }) => {
   const items: { id: number; label: string; checked: boolean }[] = [];
   await mockApi(page, {
@@ -95,12 +139,12 @@ test('asks for the puppy when the account has none', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: /Nala/ })).toBeVisible();
 });
 
-test('changes the cleanliness goals from the needs page', async ({ page }) => {
+test('changes the cleanliness goals from the goals page', async ({ page }) => {
   let goals = { nightStreakGoal: 7, dayStreakGoal: 7 };
   await mockApi(page, { 'GET goals': () => goals, 'PUT goals': (input) => (goals = input) });
-  await page.goto('/needs');
+  await page.goto('/goals');
   const section = page.getByRole('region', { name: 'Objectifs de propreté' });
-  await section.getByRole('button', { name: 'Modifier les objectifs' }).click();
+  await section.getByRole('button', { name: "Modifier l'objectif : Propre la nuit" }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Objectifs de propreté' });
   await dialog.getByLabel("Nuits d'affilée sans accident").fill('10');

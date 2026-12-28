@@ -57,13 +57,23 @@ test('opens every page form in a dialog', async ({ page }) => {
   }
 });
 
-test('keeps the time spent alone out of the obedience page', async ({ page }) => {
+test('shows the time spent alone on the exercises page', async ({ page }) => {
   await page.goto('/obedience');
-  await expect(page.getByRole('region', { name: 'Ce jour' }).getByText('Assis · réussi')).toBeVisible();
-  await expect(page.getByText(/seul/i)).toHaveCount(0);
+  const today = page.getByRole('region', { name: "Aujourd'hui" });
+  await expect(today.getByText('Assis · réussi')).toBeVisible();
+  await expect(today.getByText(/^Seul .*30.* · réussi$/)).toBeVisible();
+
+  await expect(page.getByText('Réussite : 2 / 2')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Couché', exact: true }).click();
+  await expect(today.getByText("Aucun exercice noté aujourd'hui")).toBeVisible();
+
+  await page.getByRole('button', { name: 'Seul', exact: true }).click();
+  await expect(today.getByText('Assis · réussi')).toBeHidden();
+  await expect(page.getByText('Réussite : 1 / 1')).toBeVisible();
 
   await page.getByRole('button', { name: 'Nouvel exercice' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nouvel exercice' });
-  await expect(dialog.getByRole('button', { name: 'Couché' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Seul' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Seul' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByLabel('Durée seul (minutes)')).toBeVisible();
 });

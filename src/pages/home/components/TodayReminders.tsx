@@ -1,6 +1,7 @@
 import { IconBellRinging } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import { Card } from '@/shared/components/ui/Card';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { SectionTitle } from '@/shared/components/ui/SectionTitle';
 import { getStepTitle, stepIcons } from '@/shared/dayStep';
 import type { DayStep } from '@/api/day/types';
@@ -16,7 +17,7 @@ export function TodayReminders({ steps }: { steps: DayStep[] }) {
         </span>
       </div>
       {steps.length === 0 ? (
-        <p>Plus rien de prévu aujourd'hui.</p>
+        <EmptyState Icon={IconBellRinging} title="Plus rien de prévu aujourd'hui" />
       ) : (
         <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {steps.map((step) => {

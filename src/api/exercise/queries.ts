@@ -12,3 +12,16 @@ export function useCreateExercise() {
     api.post<Exercise>(`${puppyPath(puppyId)}/exercises`, exercise),
   );
 }
+
+/** Replaces the session; its date is kept because it is not sent. */
+export function useUpdateExercise() {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ id, ...exercise }: NewExercise & { id: number }) =>
+    api.put<Exercise>(`${puppyPath(puppyId)}/exercises/${id}`, exercise),
+  );
+}
+
+export function useDeleteExercise() {
+  const puppyId = usePuppyId();
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/exercises/${id}`));
+}

@@ -4,6 +4,7 @@ import { useAchievements } from '@/api/achievement/queries';
 import { PageLayout } from '@/layouts/PageLayout';
 import { AchievementCard } from '@/pages/achievements/components/AchievementCard';
 import { getAchievementKey } from '@/shared/achievements';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { ProgressBar } from '@/shared/components/ui/ProgressBar';
 import { usePuppy } from '@/shared/puppy/puppyContext';
@@ -37,7 +38,10 @@ export function AchievementsPage() {
         {categories.map(({ value, title }) => (
           <section key={value} aria-label={title} className={value === 'FINAL' ? 'lg:col-span-3' : ''}>
             <h2 className="mb-2 text-[17px] font-extrabold">{title}</h2>
-            <ul className="flex flex-col gap-2">
+            {!achievements.some((achievement) => achievement.category === value) && (
+              <EmptyState Icon={IconTrophy} title="Aucun succès ici pour l'instant" />
+            )}
+            <ul className="flex flex-col gap-2 empty:hidden">
               {achievements
                 .filter((achievement) => achievement.category === value)
                 .map((achievement) => (

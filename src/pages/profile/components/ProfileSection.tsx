@@ -1,4 +1,4 @@
-import { IconCheck, IconPaw } from '@tabler/icons-react';
+import { IconCheck, IconPaw, IconTarget } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { usePhoto } from '@/api/puppyPhoto/queries';
@@ -7,6 +7,11 @@ import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { formatDate } from '@/shared/lib/format';
 import { usePuppy } from '@/shared/puppy/puppyContext';
+
+const mobileLinks = [
+  { to: '/goals', label: 'Objectifs', Icon: IconTarget },
+  { to: '/checklist', label: "Checklist avant l'arrivée", Icon: IconCheck },
+];
 
 export function ProfileSection() {
   const puppy = usePuppy();
@@ -35,11 +40,16 @@ export function ProfileSection() {
       <p className="rounded-xl bg-sand p-3 font-bold">
         Âge actuel : {puppy.age.months} mois et {puppy.age.days} jours
       </p>
-      <Button onClick={() => setIsEditing(true)}>Modifier le profil</Button>
-      <Link to="/checklist" className="flex items-center justify-center gap-2 rounded-2xl border border-caramel bg-sand p-3 font-extrabold lg:hidden">
-        <IconCheck size={18} aria-hidden />
-        Checklist avant l'arrivée
-      </Link>
+      <Button className="mt-5 lg:mt-0" onClick={() => setIsEditing(true)}>Modifier le profil</Button>
+      {/* Large screens have these in the sidebar or next to the profile. */}
+      <div className="flex flex-col gap-3 lg:hidden">
+        {mobileLinks.map(({ to, label, Icon }) => (
+          <Link key={to} to={to} className="flex items-center justify-center gap-2 rounded-2xl border border-caramel bg-sand p-3 font-extrabold">
+            <Icon size={18} aria-hidden />
+            {label}
+          </Link>
+        ))}
+      </div>
       {isEditing && (
         <Modal title="Modifier le profil" onClose={() => setIsEditing(false)}>
           {(close) => <ProfileForm puppy={puppy} currentPhoto={photo} onSaved={() => close()} />}
