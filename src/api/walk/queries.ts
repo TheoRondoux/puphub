@@ -10,3 +10,13 @@ export function useCreateWalk() {
   const puppyId = usePuppyId();
   return useApiMutation((walk: NewWalk) => api.post<Walk>(`${puppyPath(puppyId)}/walks`, walk));
 }
+
+export function useUpdateWalk() {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ id, ...walk }: Walk) => api.put<Walk>(`${puppyPath(puppyId)}/walks/${id}`, walk));
+}
+
+export function useDeleteWalk() {
+  const puppyId = usePuppyId();
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/walks/${id}`));
+}
