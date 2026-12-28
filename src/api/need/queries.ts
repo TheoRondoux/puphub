@@ -9,3 +9,13 @@ export function useCreateNeed() {
   const puppyId = usePuppyId();
   return useApiMutation((need: NewNeed) => api.post<Need>(`${puppyPath(puppyId)}/needs`, need));
 }
+
+export function useUpdateNeed() {
+  const puppyId = usePuppyId();
+  return useApiMutation(({ id, ...need }: Need) => api.put<Need>(`${puppyPath(puppyId)}/needs/${id}`, need));
+}
+
+export function useDeleteNeed() {
+  const puppyId = usePuppyId();
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/needs/${id}`));
+}
