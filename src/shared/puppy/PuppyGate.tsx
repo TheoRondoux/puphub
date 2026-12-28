@@ -21,7 +21,7 @@ export function PuppyGate({ children }: { children: ReactNode }) {
       <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 px-5 text-center">
         <img src={logo} alt="" className="size-24 rounded-full bg-night p-3" />
         <h1 className="text-[26px] font-extrabold">Bienvenue sur PupHub</h1>
-        <p>Ajoute ton chiot pour commencer à suivre son apprentissage.</p>
+        <p>Ajoutez votre chiot pour commencer à suivre son apprentissage.</p>
         <Button onClick={() => setIsAdding(true)}>Ajouter mon chiot</Button>
         {isAdding && (
           <Modal title="Mon chiot" onClose={() => setIsAdding(false)}>
