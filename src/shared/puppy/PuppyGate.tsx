@@ -35,7 +35,7 @@ export function PuppyGate({ children }: { children: ReactNode }) {
   return (
     <main className="p-5">
       {status === 401 ? (
-        <p role="alert" className="card p-4 font-bold">Connecte-toi pour accéder à PupHub.</p>
+        <p role="alert" className="card p-4 font-bold">Connectez-vous pour accéder à PupHub.</p>
       ) : error ? (
         <QueryError />
       ) : (
