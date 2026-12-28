@@ -68,10 +68,10 @@
   font-weight: 400;
 }
 
-/* The gradient of the logo. */
+/* The gradient of the logo. Its light end calls for dark text. */
 @utility bg-brand {
   background-image: linear-gradient(135deg, var(--color-caramel), var(--color-ochre));
-  color: white;
+  color: var(--color-ink);
 }
 
 @utility bg-unlocked {
