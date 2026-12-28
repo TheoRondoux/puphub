@@ -29,6 +29,7 @@ reverse proxy qui authentifie.
 
 ```
 src/
+  routes.tsx           les routes : { path, element, children }
   layouts/             coque de l'application et mises en page (PageLayout, SplitLayout)
   pages/<page>/        la page et, dans components/, ce qui n'appartient qu'à elle
   shared/components/
