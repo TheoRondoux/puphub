@@ -3,8 +3,9 @@ import { api } from '../client';
 import { puppyPath, useApiMutation, usePuppyQuery } from '../hooks';
 import type { NewWalk, Walk } from './types';
 
-/** Walks of the last 30 days, newest first. */
-export const useWalks = () => usePuppyQuery<Walk[]>(['walks'], '/walks');
+/** Walks between two dates, both included, newest first. */
+export const useWalks = (from: string, to: string) =>
+  usePuppyQuery<Walk[]>(['walks', from, to], `/walks?from=${from}&to=${to}`);
 
 export function useCreateWalk() {
   const puppyId = usePuppyId();

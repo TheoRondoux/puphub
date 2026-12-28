@@ -3,8 +3,9 @@ import { api } from '../client';
 import { puppyPath, useApiMutation, usePuppyQuery } from '../hooks';
 import type { Exercise, NewExercise } from './types';
 
-export const useExercises = (date: string) =>
-  usePuppyQuery<Exercise[]>(['exercises', date], `/exercises?from=${date}&to=${date}`);
+/** Sessions between two dates, both included, newest first. */
+export const useExercises = (from: string, to: string) =>
+  usePuppyQuery<Exercise[]>(['exercises', from, to], `/exercises?from=${from}&to=${to}`);
 
 export function useCreateExercise() {
   const puppyId = usePuppyId();

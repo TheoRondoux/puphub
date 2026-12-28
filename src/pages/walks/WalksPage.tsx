@@ -7,9 +7,10 @@ import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { WalkForm } from '@/shared/components/forms/WalkForm';
-import { LogList } from '@/shared/components/ui/LogList';
+import { WeekHistory } from '@/shared/components/sections/WeekHistory';
 import { Modal } from '@/shared/components/ui/Modal';
-import { formatDate, formatDuration, getDatePart } from '@/shared/lib/format';
+import { formatDuration } from '@/shared/lib/format';
+import { useWeek } from '@/shared/lib/useWeek';
 import { usePuppy } from '@/shared/puppy/puppyContext';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
@@ -17,11 +18,13 @@ export function WalksPage() {
   const { openAction } = useQuickActions();
   const puppy = usePuppy();
   const [edited, setEdited] = useState<Walk | null>(null);
-  const { data: walks, isError } = useWalks();
-  const entries = (walks ?? []).slice(0, 5).map((walk) => ({
+  const week = useWeek();
+  const { data: walks, isError } = useWalks(week.from, week.to);
+  const entries = walks?.map((walk) => ({
     id: walk.id,
+    at: walk.startedAt,
     title: [walk.location, formatDuration(walk.durationMinutes)].filter(Boolean).join(' · '),
-    detail: [formatDate(getDatePart(walk.startedAt)), walk.note].filter(Boolean).join(' · '),
+    detail: walk.note ?? '',
   }));
 
   return (
@@ -36,15 +39,10 @@ export function WalksPage() {
         </Button>
       }
     >
-      <section aria-label="Balades récentes">
-        <h2 className="mb-2.5 text-lg font-extrabold">Balades récentes</h2>
-        {isError && <QueryError />}
-        {!walks && !isError && <Loading />}
-        {walks && (
-          <LogList entries={entries} onSelect={(id) => setEdited(walks.find((walk) => walk.id === id) ?? null)}
-            empty={<EmptyState Icon={IconWalk} title="Aucune balade enregistrée" hint="Ajoutez la première avec « Nouvelle balade »." />} />
-        )}
-      </section>
+      {isError && <QueryError />}
+      {!walks && !isError && <Loading />}
+      <WeekHistory week={week} entries={entries} onSelect={(id) => setEdited(walks?.find((walk) => walk.id === id) ?? null)}
+        empty={<EmptyState Icon={IconWalk} title="Aucune balade sur cette période" hint="Ajoutez-en une avec « Nouvelle balade »." />} />
       {edited && (
         <Modal title="Modifier la balade" onClose={() => setEdited(null)}>
           {(close) => <WalkForm walk={edited} onSaved={() => close()} />}
