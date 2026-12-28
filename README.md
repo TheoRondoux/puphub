@@ -25,6 +25,21 @@ envoie lui-même l'en-tête `Remote-User`. `DEV_REMOTE_USER` est obligatoire
 En production (`npm run build`), l'application attend l'API sous `/api`, derrière le
 reverse proxy qui authentifie.
 
+## Déploiement
+
+Publier une release GitHub (tag `v1.2.3`) construit l'image et la pousse sur
+`ghcr.io/theorondoux/puphub` (`1.2.3`, `1.2` et `latest`), puis reporte la version dans
+`package.json`.
+
+L'image sert l'application sur le port 80 et relaie `/api` vers le back :
+
+| Variable | Rôle | Défaut |
+| --- | --- | --- |
+| `API_URL` | Adresse du back, sans chemin | `http://puphub-back:8080` |
+
+Elle transmet l'en-tête `Remote-User` tel quel : seul le reverse proxy qui authentifie
+(Authelia) doit pouvoir joindre le conteneur.
+
 ## Organisation
 
 ```
