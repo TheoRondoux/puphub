@@ -1,6 +1,6 @@
 import { expect, mockApi, test } from './fixtures';
 
-test('corrects and deletes a need of the day', async ({ page }) => {
+test('corrects and deletes a need', async ({ page }) => {
   let needs: any[] = [{ id: 3, type: 'PEE', occurredAt: '2026-12-27T10:15:00', outdoor: true, location: null, note: null }];
   let sent: unknown;
   await mockApi(page, {
@@ -30,7 +30,7 @@ test('corrects and deletes a need of the day', async ({ page }) => {
   await page.getByRole('button', { name: /09:40 · Caca/ }).click();
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Aucun besoin noté aujourd'hui")).toBeVisible();
+  await expect(page.getByText("Aucun besoin noté sur cette période")).toBeVisible();
 });
 
 test('corrects and deletes a walk', async ({ page }) => {
@@ -63,5 +63,5 @@ test('corrects and deletes a walk', async ({ page }) => {
   await page.getByRole('button', { name: /Forêt · 35 min/ }).click();
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Aucune balade enregistrée')).toBeVisible();
+  await expect(page.getByText('Aucune balade sur cette période')).toBeVisible();
 });

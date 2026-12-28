@@ -7,9 +7,9 @@ import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError } from '@/shared/components/ui/Feedback';
 import { NeedForm } from '@/shared/components/forms/NeedForm';
-import { LogList } from '@/shared/components/ui/LogList';
+import { WeekHistory } from '@/shared/components/sections/WeekHistory';
 import { Modal } from '@/shared/components/ui/Modal';
-import { getTimePart, toIsoDate } from '@/shared/lib/format';
+import { useWeek } from '@/shared/lib/useWeek';
 import { usePuppy } from '@/shared/puppy/puppyContext';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 
@@ -17,13 +17,12 @@ export function NeedsPage() {
   const { openAction } = useQuickActions();
   const puppy = usePuppy();
   const [edited, setEdited] = useState<Need | null>(null);
-  const { data: needs, isError } = useNeeds(toIsoDate(new Date()));
-  // Received newest first, listed in the order of the day.
-  const entries = [...(needs ?? [])].reverse().map((need) => ({
+  const week = useWeek();
+  const { data: needs, isError } = useNeeds(week.from, week.to);
+  const entries = needs?.map((need) => ({
     id: need.id,
-    title: [getTimePart(need.occurredAt), need.type === 'PEE' ? 'Pipi' : 'Caca', need.location]
-      .filter(Boolean)
-      .join(' · '),
+    at: need.occurredAt,
+    title: [need.type === 'PEE' ? 'Pipi' : 'Caca', need.location].filter(Boolean).join(' · '),
     detail: [need.outdoor ? null : 'Accident', need.note].filter(Boolean).join(' · '),
   }));
 
@@ -39,15 +38,10 @@ export function NeedsPage() {
         </Button>
       }
     >
-      <section aria-label="Aujourd'hui">
-        <h2 className="mb-2.5 text-lg font-extrabold">Aujourd'hui</h2>
-        {isError && <QueryError />}
-        {!needs && !isError && <Loading />}
-        {needs && (
-          <LogList entries={entries} onSelect={(id) => setEdited(needs.find((need) => need.id === id) ?? null)}
-            empty={<EmptyState Icon={IconDroplet} title="Aucun besoin noté aujourd'hui" hint="Ajoutez le premier avec « Ajouter un besoin »." />} />
-        )}
-      </section>
+      {isError && <QueryError />}
+      {!needs && !isError && <Loading />}
+      <WeekHistory week={week} entries={entries} onSelect={(id) => setEdited(needs?.find((need) => need.id === id) ?? null)}
+        empty={<EmptyState Icon={IconDroplet} title="Aucun besoin noté sur cette période" hint="Notez-en un avec « Ajouter un besoin »." />} />
       {edited && (
         <Modal title="Modifier le besoin" onClose={() => setEdited(null)}>
           {(close) => <NeedForm need={edited} onSaved={() => close()} />}

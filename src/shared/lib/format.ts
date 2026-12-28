@@ -12,6 +12,9 @@ const parseIsoDate = (isoDate: string) => new Date(`${isoDate}T00:00:00`);
 export const formatShortDate = (isoDate: string) =>
   parseIsoDate(isoDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
 
+export const formatDayMonth = (isoDate: string) =>
+  parseIsoDate(isoDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+
 export const formatDate = (isoDate: string) => parseIsoDate(isoDate).toLocaleDateString('fr-FR');
 
 export function formatLongDate(isoDate: string) {

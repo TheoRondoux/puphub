@@ -61,12 +61,12 @@ test('shows the time spent alone on the exercises page', async ({ page }) => {
   await page.goto('/obedience');
   const today = page.getByRole('region', { name: "Aujourd'hui" });
   await expect(today.getByText('Assis · réussi')).toBeVisible();
-  await expect(today.getByText(/^Seul .*30.* · réussi$/)).toBeVisible();
+  await expect(today.getByText(/^10:00 · Seul .*30.* · réussi$/)).toBeVisible();
 
   await expect(page.getByText('Réussite : 2 / 2')).toBeVisible();
 
   await page.getByRole('button', { name: 'Couché', exact: true }).click();
-  await expect(today.getByText("Aucun exercice noté aujourd'hui")).toBeVisible();
+  await expect(page.getByText('Aucun exercice noté sur cette période')).toBeVisible();
 
   await page.getByRole('button', { name: 'Seul', exact: true }).click();
   await expect(today.getByText('Assis · réussi')).toBeHidden();

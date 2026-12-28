@@ -3,7 +3,9 @@ import { api } from '../client';
 import { puppyPath, useApiMutation, usePuppyQuery } from '../hooks';
 import type { Need, NewNeed } from './types';
 
-export const useNeeds = (date: string) => usePuppyQuery<Need[]>(['needs', date], `/needs?from=${date}&to=${date}`);
+/** Needs between two dates, both included, newest first. */
+export const useNeeds = (from: string, to: string) =>
+  usePuppyQuery<Need[]>(['needs', from, to], `/needs?from=${from}&to=${to}`);
 
 export function useCreateNeed() {
   const puppyId = usePuppyId();
