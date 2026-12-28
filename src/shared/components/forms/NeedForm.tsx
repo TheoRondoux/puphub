@@ -56,7 +56,7 @@ export function NeedForm({ onSaved }: { onSaved?: () => void }) {
         <input name="place" required maxLength={120} defaultValue="Dehors, jardin" className="field" />
       </Field>
       <label className="flex min-h-11 items-center gap-3 font-bold">
-        <input name="accident" type="checkbox" className="size-5 accent-ochre" />
+        <input name="accident" type="checkbox" className="size-5 accent-caramel" />
         C'était un accident à l'intérieur
       </label>
       <Field label="Note libre">

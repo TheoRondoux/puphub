@@ -28,7 +28,7 @@ export function AchievementsPage() {
     <PageLayout title="Succès" subtitle={`Les trophées de ${puppy.name}`}>
       <div className="mb-4 flex items-center gap-3.5 rounded-[18px] bg-night p-4 text-cream">
         <IconTrophy size={32} aria-hidden className="text-caramel" />
-        <div className="flex-1">
+        <div className="flex-1 [&_[role=progressbar]]:bg-cream/25">
           <p className="mb-2 text-lg font-extrabold">{unlockedCount} succès sur {totalCount}</p>
           <ProgressBar label="Succès débloqués" value={(unlockedCount / totalCount) * 100} />
         </div>
@@ -47,7 +47,7 @@ export function AchievementsPage() {
           </section>
         ))}
       </div>
-      <Link to="/goals" className="mt-4 block text-center font-bold text-ochre underline">
+      <Link to="/goals" className="mt-4 block text-center font-bold text-ink underline">
         Personnaliser les objectifs
       </Link>
     </PageLayout>

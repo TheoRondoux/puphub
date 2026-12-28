@@ -61,7 +61,7 @@ export function CleanlinessGoals() {
         <ul className="flex flex-col gap-2">
           {rows.map(({ Icon, label, value }) => (
             <li key={label} className="flex items-center gap-3 rounded-2xl bg-sand px-3.5 py-3">
-              <Icon size={20} aria-hidden className="shrink-0 text-ochre" />
+              <Icon size={20} aria-hidden className="shrink-0 text-ink" />
               <span className="flex-1 font-extrabold">{label}</span>
               <span className="text-sm">{value}</span>
             </li>

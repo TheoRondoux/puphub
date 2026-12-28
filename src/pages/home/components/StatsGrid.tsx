@@ -6,7 +6,7 @@ function Stat({ label, value, detail, highlighted = false }: { label: string; va
   return (
     <div className={highlighted ? 'rounded-[18px] bg-caramel p-5' : 'card p-5'}>
       <div className="text-sm font-semibold">{label}</div>
-      <div className={`mt-1.5 text-[40px] leading-tight font-extrabold ${highlighted ? '' : 'text-ochre'}`}>{value}</div>
+      <div className={`mt-1.5 text-[40px] leading-tight font-extrabold ${highlighted ? '' : 'text-ink'}`}>{value}</div>
       <div className="text-sm">{detail}</div>
     </div>
   );

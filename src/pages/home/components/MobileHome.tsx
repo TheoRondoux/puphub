@@ -38,7 +38,7 @@ export function MobileHome() {
           <h1 className="text-[26px] font-extrabold">Bonjour, {puppy.name}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Link to="/reminders" aria-label="Rappels" className="grid size-11 place-items-center rounded-full bg-sand text-ochre">
+          <Link to="/reminders" aria-label="Rappels" className="grid size-11 place-items-center rounded-full bg-sand text-ink">
             <IconBellRinging size={22} aria-hidden />
           </Link>
           <Link to="/profile" aria-label={`Profil de ${puppy.name}`}>
@@ -78,16 +78,16 @@ export function MobileHome() {
 
       <section className="flex flex-col gap-2">
         <h2 className="flex items-center gap-2 text-lg font-extrabold">
-          <IconBellRinging size={20} aria-hidden className="text-ochre" />
+          <IconBellRinging size={20} aria-hidden className="text-ink" />
           Rappels à venir
         </h2>
-        <Link to="/day" className="text-sm font-bold text-ochre underline">Voir et modifier ma journée</Link>
+        <Link to="/day" className="text-sm font-bold text-ink underline">Voir et modifier ma journée</Link>
         <ul className="flex flex-col gap-2">
           {upcomingSteps.slice(0, 3).map((step) => {
             const Icon = stepIcons[step.category];
             return (
               <li key={step.id} className="flex items-center gap-3 rounded-2xl border border-caramel bg-milk px-3.5 py-3">
-                <Icon size={22} aria-hidden className="shrink-0 text-ochre" />
+                <Icon size={22} aria-hidden className="shrink-0 text-ink" />
                 <span className="min-w-14 font-extrabold">{step.plannedTime}</span>
                 <span>{getStepTitle(step)}</span>
               </li>

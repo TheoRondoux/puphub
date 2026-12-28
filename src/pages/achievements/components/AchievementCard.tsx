@@ -4,8 +4,8 @@ import { ProgressBar } from '@/shared/components/ui/ProgressBar';
 import type { Achievement, AchievementStatus } from '@/api/achievement/types';
 
 const statusClasses: Record<AchievementStatus, string> = {
-  UNLOCKED: 'bg-caramel border-ochre',
-  IN_PROGRESS: 'border-2 border-dashed border-ochre bg-milk',
+  UNLOCKED: 'bg-caramel border-caramel',
+  IN_PROGRESS: 'border-2 border-dashed border-caramel bg-milk',
   NOT_STARTED: 'border-sand bg-milk',
   LOCKED: 'border-sand bg-milk',
 };
@@ -15,7 +15,7 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
   const title = getAchievementTitle(achievement);
   return (
     <li className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 ${statusClasses[achievement.status]}`}>
-      <Icon aria-hidden className="shrink-0 text-ochre" />
+      <Icon aria-hidden className="shrink-0 text-ink" />
       <div className="min-w-0 flex-1">
         <div className="font-extrabold">{title}</div>
         <div className="text-[13px]">{describeAchievement(achievement)}</div>
@@ -25,9 +25,9 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
           </div>
         )}
       </div>
-      {achievement.status === 'UNLOCKED' && <IconCheck aria-label="Débloqué" className="text-ochre" />}
+      {achievement.status === 'UNLOCKED' && <IconCheck aria-label="Débloqué" className="text-ink" />}
       {(achievement.status === 'LOCKED' || achievement.status === 'NOT_STARTED') && (
-        <IconLock aria-label="Verrouillé" className="text-ochre" />
+        <IconLock aria-label="Verrouillé" className="text-ink" />
       )}
     </li>
   );

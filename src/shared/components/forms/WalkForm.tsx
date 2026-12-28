@@ -42,7 +42,7 @@ export function WalkForm({ onSaved }: { onSaved?: () => void }) {
           onClick={() => setDuration((value) => Math.max(STEP_MINUTES, value - STEP_MINUTES))}>
           −
         </button>
-        <output aria-label="Durée" className="text-3xl font-extrabold text-ochre">
+        <output aria-label="Durée" className="text-3xl font-extrabold text-ink">
           {formatDuration(duration)}
         </output>
         <button type="button" aria-label="Augmenter la durée" className={stepClass}

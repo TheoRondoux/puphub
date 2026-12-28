@@ -28,7 +28,7 @@ export function RemindersSection() {
   return (
     <section aria-label="Rappels" className="flex flex-col gap-2.5">
       <h3 className="flex items-center gap-2 text-[17px] font-extrabold">
-        <IconWalk size={20} aria-hidden className="text-ochre" />
+        <IconWalk size={20} aria-hidden className="text-ink" />
         Sorties
       </h3>
       <div className="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ export function RemindersSection() {
       <ul className="flex flex-col gap-2.5">
         {describeReminders(settings).map(({ key, Icon, title, detail }) => (
           <li key={key} className="flex items-center gap-3 rounded-2xl border border-caramel bg-milk px-3.5 py-3">
-            <Icon aria-hidden className="shrink-0 text-ochre" />
+            <Icon aria-hidden className="shrink-0 text-ink" />
             <div className="min-w-0 flex-1">
               <div className="font-extrabold">{title}</div>
               <div className="text-[13px]">{detail}</div>

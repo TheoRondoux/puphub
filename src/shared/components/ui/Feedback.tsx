@@ -9,7 +9,7 @@ export function QueryError() {
 export function MutationError({ visible }: { visible: boolean }) {
   if (!visible) return null;
   return (
-    <p role="alert" className="font-bold text-ochre">
+    <p role="alert" className="font-bold text-ink">
       L'enregistrement a échoué. Veuillez réessayer.
     </p>
   );

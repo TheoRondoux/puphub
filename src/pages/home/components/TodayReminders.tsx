@@ -10,7 +10,7 @@ export function TodayReminders({ steps }: { steps: DayStep[] }) {
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionTitle icon={IconBellRinging}>Rappels du jour</SectionTitle>
-        <span className="flex gap-4 text-sm font-bold text-ochre underline">
+        <span className="flex gap-4 text-sm font-bold text-ink underline">
           <Link to="/day">Modifier ma journée</Link>
           <Link to="/profile">Gérer les rappels</Link>
         </span>
@@ -23,7 +23,7 @@ export function TodayReminders({ steps }: { steps: DayStep[] }) {
             const StepIcon = stepIcons[step.category];
             return (
               <li key={step.id} className="flex items-center gap-2.5 rounded-2xl bg-sand px-3.5 py-3">
-                <StepIcon size={20} aria-hidden className="shrink-0 text-ochre" />
+                <StepIcon size={20} aria-hidden className="shrink-0 text-ink" />
                 <div>
                   <div className="font-extrabold">{step.plannedTime}</div>
                   <div className="text-[13px]">{getStepTitle(step)}</div>

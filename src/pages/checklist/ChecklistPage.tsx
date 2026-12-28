@@ -20,7 +20,7 @@ export function ChecklistPage() {
                 type="checkbox"
                 checked={item.checked}
                 onChange={(event) => updateItem.mutate({ ...item, checked: event.target.checked })}
-                className="size-[22px] accent-ochre"
+                className="size-[22px] accent-caramel"
               />
               <span className={item.checked ? 'line-through' : ''}>{item.label}</span>
             </label>

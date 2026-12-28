@@ -19,7 +19,7 @@ export function GoalsSection() {
   return (
     <section aria-label="Objectifs" className="flex flex-col gap-2.5">
       <h3 className={titleClass}>
-        <IconPaw size={20} aria-hidden className="text-ochre" />
+        <IconPaw size={20} aria-hidden className="text-ink" />
         Commandes suivies
       </h3>
       <div className="flex flex-wrap gap-2">
@@ -29,14 +29,14 @@ export function GoalsSection() {
         <AddDialog buttonLabel="Ajouter" title="Nouvelle commande" inputLabel="Nom de la commande" onAdd={(name) => addCommand.mutate(name)} />
       </div>
       <h3 className={titleClass}>
-        <IconClock size={20} aria-hidden className="text-ochre" />
+        <IconClock size={20} aria-hidden className="text-ink" />
         Paliers de solitude
       </h3>
       <div className="flex flex-wrap gap-2">
         {solitudeSteps.map((step) => (
           <span
             key={step.id}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold ${step.reached ? 'border-ochre bg-caramel' : 'border-sand bg-milk'}`}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold ${step.reached ? 'border-caramel bg-caramel' : 'border-sand bg-milk'}`}
           >
             {formatDuration(step.minutes)}
             {step.reached ? <IconCheck size={16} aria-label="Débloqué" /> : <IconLock size={16} aria-label="Verrouillé" />}

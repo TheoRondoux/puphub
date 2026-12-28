@@ -2,7 +2,7 @@ const variants = {
   /** Main action of a form or dialog. */
   primary: 'border-caramel bg-caramel font-extrabold',
   /** Destructive or dismissive action. */
-  secondary: 'border-ochre bg-transparent font-bold text-ochre',
+  secondary: 'border-caramel bg-transparent font-bold',
   /** Solid highlight among neutral buttons. */
   accent: 'border-caramel bg-caramel font-bold',
   neutral: 'border-caramel bg-milk font-bold',

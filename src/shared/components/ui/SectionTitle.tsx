@@ -10,7 +10,7 @@ interface SectionTitleProps {
 export function SectionTitle({ icon: TitleIcon, className = '', children }: SectionTitleProps) {
   return (
     <h2 className={`flex items-center gap-2 text-xl font-extrabold ${className}`}>
-      {TitleIcon && <TitleIcon size={20} aria-hidden className="text-ochre" />}
+      {TitleIcon && <TitleIcon size={20} aria-hidden className="text-ink" />}
       {children}
     </h2>
   );

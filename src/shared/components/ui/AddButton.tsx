@@ -6,7 +6,7 @@ export function AddButton({ children, onClick }: { children: ReactNode; onClick:
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center justify-center gap-1 rounded-full border-2 border-dashed border-ochre px-3 py-1.5 text-sm font-bold text-ochre"
+      className="flex items-center justify-center gap-1 rounded-full border-2 border-dashed border-caramel px-3 py-1.5 text-sm font-bold text-ink"
     >
       <IconPlus size={16} aria-hidden />
       {children}

@@ -57,13 +57,13 @@ export function ProfileForm({ puppy, currentPhoto, onSaved }: ProfileFormProps) 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="flex cursor-pointer items-center gap-3.5">
-        <span className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-full bg-linear-135 from-caramel to-ochre">
+        <span className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-full bg-caramel">
           {shownPhoto ? <img src={shownPhoto} alt="" className="size-full object-cover" /> : <IconPaw size={32} aria-hidden />}
         </span>
-        <span className="font-bold text-ochre">{shownPhoto ? 'Changer la photo' : 'Ajouter une photo'}</span>
+        <span className="font-bold text-ink">{shownPhoto ? 'Changer la photo' : 'Ajouter une photo'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="sr-only" />
       </label>
-      {isPhotoTooLarge && <p role="alert" className="font-bold text-ochre">La photo dépasse 5 Mo.</p>}
+      {isPhotoTooLarge && <p role="alert" className="font-bold text-ink">La photo dépasse 5 Mo.</p>}
       <Field label="Nom du chien">
         <input name="name" required maxLength={60} defaultValue={puppy?.name} className="field" />
       </Field>

@@ -21,7 +21,7 @@ export function ProfileSection() {
 
   return (
     <section aria-label="Profil" className="flex flex-col gap-3">
-      <span className="grid size-18 place-items-center overflow-hidden rounded-full bg-linear-135 from-caramel to-ochre">
+      <span className="grid size-18 place-items-center overflow-hidden rounded-full bg-caramel">
         {photo ? <img src={photo} alt="" className="size-full object-cover" /> : <IconPaw size={32} aria-hidden />}
       </span>
       <dl className="flex flex-col gap-2">
