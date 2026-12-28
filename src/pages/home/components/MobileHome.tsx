@@ -51,8 +51,8 @@ export function MobileHome() {
         <div className="text-sm font-bold">Prochaine sortie</div>
         <div className="text-3xl font-extrabold">{nextWalk?.plannedTime ?? 'Aucune'}</div>
         {nextWalk && <div className="text-sm">{getStepTitle(nextWalk)}{nextWalk.location && ` · ${nextWalk.location}`}</div>}
-        <div aria-hidden className="mt-4 h-2 rounded-full bg-cream/30">
-          <div className="h-2 rounded-full bg-cream" style={{ width: `${cleanlinessRate}%` }} />
+        <div aria-hidden className="mt-4 h-2 rounded-full bg-ink/20">
+          <div className="h-2 rounded-full bg-ink" style={{ width: `${cleanlinessRate}%` }} />
         </div>
         <div className="mt-1.5 text-[13px] font-semibold">
           Propreté du jour : {cleanliness.outdoorToday} / {cleanliness.totalToday} · Solitude : {formatDuration(solitude.reachedMinutes ?? 0)}
