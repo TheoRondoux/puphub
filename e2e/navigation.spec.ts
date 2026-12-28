@@ -20,3 +20,16 @@ test('reaches the main pages without script errors', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+test('reaches reminders from home and goals from the profile on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Large screens show them next to the profile');
+  await mockApi(page);
+  for (const { from, link, heading } of [
+    { from: '/', link: 'Rappels', heading: 'Rappels' },
+    { from: '/profile', link: 'Objectifs', heading: 'Exercices et succès' },
+  ]) {
+    await page.goto(from);
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  }
+});

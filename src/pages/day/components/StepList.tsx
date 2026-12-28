@@ -1,6 +1,7 @@
-import { IconCheck } from '@tabler/icons-react';
+import { IconCalendarEvent, IconCheck } from '@tabler/icons-react';
 import { getStepTitle, statusLabels, stepIcons } from '@/shared/dayStep';
 import type { DayStep, StepStatus } from '@/api/day/types';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 const statusClasses: Record<StepStatus, string> = {
   TODO: 'border-caramel bg-milk',
@@ -16,6 +17,10 @@ interface StepListProps {
 }
 
 export function StepList({ steps, selectedId, onSelect }: StepListProps) {
+  if (steps.length === 0) {
+    return <EmptyState Icon={IconCalendarEvent} title="Aucune étape aujourd'hui" hint="Ajoutez-en une avec « Ajouter une étape »." />;
+  }
+
   return (
     <ul className="flex flex-col gap-2">
       {steps.map((step) => {

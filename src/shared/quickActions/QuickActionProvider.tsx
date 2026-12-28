@@ -28,7 +28,6 @@ export function QuickActionProvider({ children }: { children: ReactNode }) {
           {(close) => (
             <ExerciseForm
               initialCommand={current.options?.command}
-              commandsOnly={current.options?.commandsOnly}
               onSaved={() => close()}
             />
           )}

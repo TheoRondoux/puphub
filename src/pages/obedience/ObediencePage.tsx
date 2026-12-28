@@ -1,64 +1,84 @@
-import { IconPlus } from '@tabler/icons-react';
+import { IconPaw, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useCommands } from '@/api/command/queries';
 import { useExercises } from '@/api/exercise/queries';
+import type { Exercise } from '@/api/exercise/types';
 import { PageLayout } from '@/layouts/PageLayout';
-import { SplitLayout } from '@/layouts/SplitLayout';
 import { Button } from '@/shared/components/ui/Button';
-import { Card } from '@/shared/components/ui/Card';
 import { ChipPicker } from '@/shared/components/ui/ChipPicker';
-import { QueryError } from '@/shared/components/ui/Feedback';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Loading, QueryError } from '@/shared/components/ui/Feedback';
+import { ExerciseForm } from '@/shared/components/forms/ExerciseForm';
 import { LogList } from '@/shared/components/ui/LogList';
-import { toIsoDate } from '@/shared/lib/format';
+import { Modal } from '@/shared/components/ui/Modal';
+import { ALONE } from '@/shared/exercise';
+import { formatDuration, toIsoDate } from '@/shared/lib/format';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
+
+/** Filter showing every exercise. */
+const ALL = 'Tous';
 
 export function ObediencePage() {
   const today = toIsoDate(new Date());
   const { openAction } = useQuickActions();
-  const { data: exercises = [], isError } = useExercises(today);
+  const { data, isError } = useExercises(today);
+  const exercises = data ?? [];
   const { data: commands = [] } = useCommands();
-  const [command, setCommand] = useState('Assis');
+  const [chosen, setFilter] = useState(ALL);
+  const [edited, setEdited] = useState<Exercise | null>(null);
 
-  const attempts = exercises.filter((exercise) => exercise.commandName === command);
-  const successes = attempts.filter((exercise) => exercise.success).length;
-  // Time spent alone is not obedience: only the sessions on a command are listed.
-  const entries = exercises
-    .filter((exercise) => exercise.commandId !== null)
-    .map((exercise) => ({
+  // Back to everything when the chosen command is not tracked (any more).
+  const filters = [ALL, ...commands.map((item) => item.name), ALONE];
+  const filter = filters.includes(chosen) ? chosen : ALL;
+
+  const shown = exercises.filter((exercise) => {
+    if (filter === ALL) return true;
+    return filter === ALONE ? exercise.commandId === null : exercise.commandName === filter;
+  });
+  const successes = shown.filter((exercise) => exercise.success).length;
+  const entries = shown.map((exercise) => {
+    const name = exercise.commandName ?? `${ALONE} ${formatDuration(exercise.aloneMinutes ?? 0)}`;
+    return {
       id: exercise.id,
-      title: `${exercise.commandName} · ${exercise.success ? 'réussi' : 'raté'}`,
+      title: `${name} · ${exercise.success ? 'réussi' : 'raté'}`,
       detail: exercise.note ?? '',
-    }));
+    };
+  });
 
   return (
     <PageLayout
       title="Exercices"
-      subtitle="Les commandes en apprentissage"
+      subtitle="Les commandes et la solitude"
+      width="narrow"
       action={
-        <Button variant="accent" onClick={() => openAction('exercise', { command, commandsOnly: true })}>
+        <Button variant="accent" onClick={() => openAction('exercise', { command: filter === ALL ? undefined : filter })}>
           <IconPlus size={16} aria-hidden />
           Nouvel exercice
         </Button>
       }
     >
-      <SplitLayout
-        main={
-          <Card>
-            <ChipPicker label="Commande suivie" options={commands.map((item) => item.name)} value={command} onChange={setCommand} />
-            <p className="flex items-baseline justify-between">
-              <span className="font-extrabold">{command}</span>
-              <span className="text-[13px]">Réussite du jour : {successes} / {attempts.length}</span>
-            </p>
-          </Card>
-        }
-        aside={
-          <section aria-label="Ce jour">
-            <h2 className="mb-2.5 text-lg font-extrabold">Ce jour</h2>
-            {isError && <QueryError />}
-            <LogList entries={entries} />
-          </section>
-        }
-      />
+      <div className="flex flex-col gap-5">
+        <ChipPicker label="Exercices affichés" options={filters} value={filter} onChange={setFilter} />
+        <section aria-label="Aujourd'hui">
+          <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-extrabold">Aujourd'hui</h2>
+            {entries.length > 0 && (
+              <span className="text-[13px]">Réussite : {successes} / {entries.length}</span>
+            )}
+          </div>
+          {isError && <QueryError />}
+          {!data && !isError && <Loading />}
+          {data && (
+            <LogList entries={entries} onSelect={(id) => setEdited(exercises.find((exercise) => exercise.id === id) ?? null)}
+              empty={<EmptyState Icon={IconPaw} title="Aucun exercice noté aujourd'hui" hint="Ajoutez-en un avec « Nouvel exercice »." />} />
+          )}
+        </section>
+      </div>
+      {edited && (
+        <Modal title="Modifier l'exercice" onClose={() => setEdited(null)}>
+          {(close) => <ExerciseForm exercise={edited} onSaved={() => close()} />}
+        </Modal>
+      )}
     </PageLayout>
   );
 }

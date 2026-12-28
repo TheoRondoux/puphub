@@ -1,0 +1,26 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    # Room for the puppy photo.
+    client_max_body_size 20m;
+
+    # The reverse proxy in front authenticates and sets Remote-User, forwarded as is to the back end:
+    # only that proxy may be able to reach this container.
+    location /api/ {
+        proxy_pass ${API_URL};
+        proxy_set_header Host $host;
+    }
+
+    # File names carry a hash of their content.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Every other path is a route of the app.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

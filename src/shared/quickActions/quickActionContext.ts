@@ -5,8 +5,6 @@ export type QuickAction = 'need' | 'walk' | 'exercise';
 export interface ExerciseOptions {
   /** Preselects the command practised. */
   command?: string;
-  /** Leaves out the time spent alone. */
-  commandsOnly?: boolean;
 }
 
 interface QuickActionContextValue {

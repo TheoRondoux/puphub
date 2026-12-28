@@ -1,12 +1,10 @@
-import { IconMoon, IconSun } from '@tabler/icons-react';
+import { IconDroplet, IconMoon, IconPencil, IconSun } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
 import { useGoals, useUpdateGoals } from '@/api/goal/queries';
 import { Button } from '@/shared/components/ui/Button';
-import { Card } from '@/shared/components/ui/Card';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Modal } from '@/shared/components/ui/Modal';
-import { SectionTitle } from '@/shared/components/ui/SectionTitle';
 import type { Goals } from '@/api/goal/types';
 
 /** Limits set by the back end. */
@@ -55,20 +53,26 @@ export function CleanlinessGoals() {
   ];
 
   return (
-    <section aria-label="Objectifs de propreté">
-      <Card>
-        <SectionTitle>Objectifs de propreté</SectionTitle>
-        <ul className="flex flex-col gap-2">
-          {rows.map(({ Icon, label, value }) => (
-            <li key={label} className="flex items-center gap-3 rounded-2xl bg-sand px-3.5 py-3">
-              <Icon size={20} aria-hidden className="shrink-0 text-ink" />
-              <span className="flex-1 font-extrabold">{label}</span>
-              <span className="text-sm">{value}</span>
-            </li>
-          ))}
-        </ul>
-        <Button variant="secondary" onClick={() => setIsEditing(true)}>Modifier les objectifs</Button>
-      </Card>
+    <section aria-label="Objectifs de propreté" className="mt-4 flex flex-col gap-2.5">
+      <h3 className="flex items-center gap-2 text-[17px] font-extrabold">
+        <IconDroplet size={20} aria-hidden className="text-ink" />
+        Objectifs de propreté
+      </h3>
+      <div className="flex flex-wrap gap-2">
+        {rows.map(({ Icon, label, value }) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={`Modifier l'objectif : ${label}`}
+            onClick={() => setIsEditing(true)}
+            className="flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-sm font-bold"
+          >
+            <Icon size={16} aria-hidden />
+            {value}
+            <IconPencil size={14} aria-hidden />
+          </button>
+        ))}
+      </div>
       {isEditing && (
         <Modal title="Objectifs de propreté" onClose={() => setIsEditing(false)}>
           {(close) => <GoalsForm goals={goals} onSaved={() => close()} />}
