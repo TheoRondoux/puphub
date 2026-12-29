@@ -10,6 +10,7 @@ export const PUPPY: Puppy = {
   arrivalDate: '2026-10-14',
   age: { months: 4, days: 13 },
   hasPhoto: false,
+  role: 'OWNER',
 };
 
 export const EMPTY_DASHBOARD: Dashboard = {

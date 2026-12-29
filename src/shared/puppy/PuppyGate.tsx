@@ -8,10 +8,12 @@ import { LaunchScreen } from './LaunchScreen';
 
 /** Every screen is about one puppy: load it first, or open a new notebook. */
 export function PuppyGate({ children }: { children: ReactNode }) {
-  const { data: puppy, error } = useOwnPuppy();
+  const { data, error } = useOwnPuppy();
   // The puppy exists from the first step on: the steps go on until the last one.
   const [isOnboarding, setIsOnboarding] = useState(false);
   const status = error instanceof ApiError ? error.status : null;
+  // A 404 wins over the cached puppy: the owner may have taken the access back, or erased it.
+  const puppy = status === 404 ? undefined : data;
 
   if (isOnboarding || (!puppy && status === 404)) {
     return <Onboarding puppy={puppy} onStart={() => setIsOnboarding(true)} onDone={() => setIsOnboarding(false)} />;

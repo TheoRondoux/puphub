@@ -82,6 +82,7 @@ Si Chromium est déjà installé ailleurs : `PLAYWRIGHT_CHROMIUM_PATH=/chemin/ve
 
 ## API
 
-Le contrat est celui de puphub-back (`/api/v1/puppies/...`). Les types de
+Le contrat est celui de puphub-back (`/api/v1/puppies/...`, et `/api/v1/invitations/accept` pour
+rejoindre un chiot). Les types de
 `src/api/<contrôleur>/types.ts` reprennent ses DTO, les appels sont dans
 le `queries.ts` voisin. `client.ts` et `hooks.ts` sont communs.

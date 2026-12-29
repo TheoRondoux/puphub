@@ -14,7 +14,7 @@ export function useCreateNeed() {
 
 export function useUpdateNeed() {
   const puppyId = usePuppyId();
-  return useApiMutation(({ id, ...need }: Need) => api.put<Need>(`${puppyPath(puppyId)}/needs/${id}`, need), 'Besoin enregistré.');
+  return useApiMutation(({ id, ...need }: NewNeed & { id: number }) => api.put<Need>(`${puppyPath(puppyId)}/needs/${id}`, need), 'Besoin enregistré.');
 }
 
 export function useDeleteNeed() {
