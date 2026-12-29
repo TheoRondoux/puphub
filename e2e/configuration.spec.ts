@@ -97,20 +97,24 @@ test('edits reminders', async ({ page }) => {
 });
 
 test('adds and ticks checklist items', async ({ page }) => {
-  const items: { id: number; label: string; checked: boolean }[] = [];
+  const items = [{ id: 1, label: 'Collier', checked: false, category: 'EQUIPMENT' }];
   await mockApi(page, {
     'GET checklist': () => items,
-    'POST checklist': (input) => items[items.push({ ...input, id: 1 }) - 1],
-    'PUT checklist/1': (input) => Object.assign(items[0], input),
+    'POST checklist': (input) => items[items.push({ ...items[0], ...input, id: 2 }) - 1],
+    'PUT checklist/2': (input) => Object.assign(items[1], input),
   });
   await page.goto('/checklist');
 
-  await page.getByRole('button', { name: 'Ajouter un élément' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Nouvel élément' });
-  await dialog.getByLabel("Nom de l'élément").fill('Panier');
+  const equipment = page.getByRole('region', { name: 'Équipement à acheter' });
+  const preparation = page.getByRole('region', { name: 'Préparation' });
+  await expect(equipment.getByRole('checkbox', { name: 'Collier' })).toBeVisible();
+
+  await preparation.getByRole('button', { name: 'Ajouter une étape' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nouvelle étape' });
+  await dialog.getByLabel('Intitulé').fill('Choisir un vétérinaire');
   await dialog.getByRole('button', { name: 'Ajouter' }).click();
 
-  const item = page.getByRole('checkbox', { name: 'Panier' });
+  const item = preparation.getByRole('checkbox', { name: 'Choisir un vétérinaire' });
   await item.click();
   await expect(item).toBeChecked();
 });
