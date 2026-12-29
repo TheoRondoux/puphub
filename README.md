@@ -172,7 +172,7 @@ L'application s'installe depuis Safari (iOS) ou Chrome (Android) : manifeste dan
 L'installation demande HTTPS. Derrière Authelia, vérifier que l'icône s'affiche sur iOS ;
 sinon, autoriser `/icons/` sans connexion.
 
-## 🛠️ Développer
+## 🧰 Développer
 
 React + TypeScript (Vite), TanStack Query, Tailwind CSS v4, Tabler Icons, Playwright.
 
