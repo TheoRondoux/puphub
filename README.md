@@ -1,4 +1,9 @@
-# PupHub
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-sombre.svg">
+    <img src="docs/logo-clair.svg" alt="PupHub" width="360">
+  </picture>
+</h1>
 
 Le carnet de ton chiot, de son arrivée à ses premiers exploits.
 
