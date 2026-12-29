@@ -58,7 +58,7 @@ export function Snackbars() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-28 z-20 mx-auto flex max-w-md flex-col gap-2.5 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
+    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(max(env(safe-area-inset-bottom),12px)+70px)] z-20 mx-auto flex max-w-md flex-col gap-2.5 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
       {snacks.map((snack) => (
         <SnackItem key={snack.id} snack={snack} />
       ))}
