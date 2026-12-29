@@ -24,10 +24,24 @@ export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
   const [isJoining, setIsJoining] = useState(false);
 
   if (step === null) {
-    if (isJoining) return <Join onBack={() => setIsJoining(false)} />;
+    if (isJoining) {
+      return (
+        <Join
+          onBack={() => {
+            setIsJoining(false);
+            onDone();
+          }}
+          onDone={onDone}
+        />
+      );
+    }
     return (
       <Welcome
-        onJoin={() => setIsJoining(true)}
+        onJoin={() => {
+          // The success screen shows after the puppy is there, as the steps of a new notebook do.
+          onStart();
+          setIsJoining(true);
+        }}
         onStart={() => {
           onStart();
           setStep(0);

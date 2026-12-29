@@ -63,7 +63,9 @@ test('joins the puppy of someone else with their code', async ({ page }) => {
   await page.getByLabel('Code de partage').fill('k7p-4qd');
   await page.getByRole('button', { name: 'Rejoindre son carnet' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: /Milo/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Te voilà dans le carnet de Milo' })).toBeVisible();
+  // The notebook then opens by itself.
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
   expect(sent).toEqual({ code: 'K7P-4QD' });
 });
 

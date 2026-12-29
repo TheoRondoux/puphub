@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { ApiError } from '@/api/client';
 import { useAcceptInvitation } from '@/api/sharing/queries';
 import logoMark from '@/assets/logo-mark.png';
+import { JoinSuccess } from '@/pages/onboarding/components/JoinSuccess';
 import { Button } from '@/shared/components/ui/Button';
 import { Field } from '@/shared/components/ui/Field';
 import { dismissSnack, showSnack } from '@/shared/snackbar/store';
@@ -15,7 +17,8 @@ function errorText(error: Error) {
 }
 
 /** Instead of opening a new notebook, joins the one of someone else with their code. */
-export function Join({ onBack }: { onBack: () => void }) {
+export function Join({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const accept = useAcceptInvitation();
   const [code, setCode] = useState('');
@@ -33,10 +36,17 @@ export function Join({ onBack }: { onBack: () => void }) {
       onError: (error) => {
         errorSnack.current = showSnack({ tone: 'error', text: errorText(error) });
         // The account already has a puppy, created elsewhere since: show it.
-        if (error instanceof ApiError && error.status === 409) queryClient.invalidateQueries({ queryKey: ['puppy'] });
+        if (error instanceof ApiError && error.status === 409) queryClient.invalidateQueries({ queryKey: ['puppy'] }).then(onDone);
       },
     });
   };
+
+  const openNotebook = () => {
+    navigate('/', { replace: true });
+    onDone();
+  };
+
+  if (accept.data) return <JoinSuccess puppy={accept.data} onOpen={openNotebook} />;
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-5xl content-center gap-11 px-[26px] py-8 lg:grid-cols-2 lg:gap-8">
