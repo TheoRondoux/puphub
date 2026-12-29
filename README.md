@@ -211,6 +211,8 @@ Publier une release GitHub (tag `v1.2.3`) construit l'image, la pousse sur
 
 ## Licence
 
+Copyright (C) 2026 Théo Rondoux
+
 PupHub est distribué sous licence [GNU AGPL v3](LICENSE). Tu peux l'utiliser, le modifier et le
 redistribuer ; une version modifiée, même seulement proposée en ligne, doit publier son code
 source sous la même licence.
