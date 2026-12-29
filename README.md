@@ -5,7 +5,37 @@
   </picture>
 </h1>
 
-Le carnet de ton chiot, de son arrivée à ses premiers exploits.
+<p align="center">
+  <strong>Le carnet de ton chiot, de son arrivée à ses premiers exploits.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-B45309" alt="Version 1.0.0">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL%20v3-2B1A08" alt="Licence AGPL v3"></a>
+  <img src="https://img.shields.io/badge/auto--h%C3%A9berg%C3%A9-Docker-F5C26B" alt="Auto-hébergé avec Docker">
+</p>
+
+<p align="center">
+  <a href="#-ce-que-fait-puphub">Fonctionnalités</a> ·
+  <a href="#-installer-sur-son-serveur">Installer</a> ·
+  <a href="#-développer">Développer</a> ·
+  <a href="#le-back--puphub-back">Le back</a>
+</p>
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/captures/accueil.jpg" alt="La journée de Milo sur la page d'accueil"></td>
+    <td width="25%"><img src="docs/captures/besoins.jpg" alt="Les besoins du jour"></td>
+    <td width="25%"><img src="docs/captures/tampons.jpg" alt="La page des tampons et le trophée final à débloquer"></td>
+    <td width="25%"><img src="docs/captures/chiot-parfait.jpg" alt="L'écran du trophée Chiot parfait"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>La journée</b></td>
+    <td align="center"><b>Les besoins</b></td>
+    <td align="center"><b>Les tampons</b></td>
+    <td align="center"><b>Chiot parfait</b></td>
+  </tr>
+</table>
 
 PupHub est une application web auto-hébergée qui suit l'apprentissage d'un chiot : la
 propreté, les balades, l'obéissance et la solitude. On y note ce qui se passe au fil de la
@@ -13,32 +43,31 @@ journée, seul ou à plusieurs, et les progrès se transforment en tampons. Elle
 le téléphone, fonctionne aussi sur ordinateur, et son interface est en français.
 
 Ce dépôt contient le front ; l'API est dans un second dépôt,
-[puphub-back](#le-back-puphub-back).
+[puphub-back](#le-back--puphub-back).
 
-## Ce que fait la version 1.0.0
+## 🐾 Ce que fait PupHub
 
-| Partie | Contenu |
-| --- | --- |
-| Démarrage | Le profil du chiot, ses horaires, ce qu'il va apprendre et ce qu'il faut préparer |
-| Aujourd'hui | Le fil de la journée, les chiffres clés, les derniers besoins et la dernière balade |
-| Ma journée | Les étapes du jour (repas, sorties, séance de solitude), à cocher et à modifier |
-| Saisie rapide | Un besoin (dehors ou accident), une balade ou un exercice |
-| Historiques | Besoins, balades et exercices depuis l'arrivée, avec filtres et calendrier |
-| Dressage | Les commandes suivies et les paliers de solitude |
-| Objectifs | Le nombre de nuits et de jours propres à atteindre |
-| Tampons | Un tampon par objectif atteint, puis le trophée « Chiot parfait » |
-| Avant l'arrivée | La liste du matériel et des préparatifs |
-| Profil du chiot | Nom, âge, photo et suppression du profil |
-| Partage | Plusieurs comptes sur le même carnet |
+| | Partie | Contenu |
+| :---: | --- | --- |
+| 🌱 | **Démarrage** | Le profil du chiot, ses horaires, ce qu'il va apprendre et ce qu'il faut préparer |
+| 📓 | **Aujourd'hui** | Le fil de la journée, les chiffres clés, les derniers besoins et la dernière balade |
+| 🗓️ | **Ma journée** | Les étapes du jour (repas, sorties, séance de solitude), à cocher et à modifier |
+| ➕ | **Saisie rapide** | Un besoin (dehors ou accident), une balade ou un exercice |
+| 📈 | **Historiques** | Besoins, balades et exercices depuis l'arrivée, avec filtres et calendrier |
+| 🎓 | **Dressage** | Les commandes suivies et les paliers de solitude |
+| 🎯 | **Objectifs** | Le nombre de nuits et de jours propres à atteindre |
+| 🏅 | **Tampons** | Un tampon par objectif atteint, puis le trophée « Chiot parfait » |
+| ✅ | **Avant l'arrivée** | La liste du matériel et des préparatifs |
+| 🐶 | **Profil du chiot** | Nom, âge, photo et suppression du profil |
+| 🤝 | **Partage** | Plusieurs comptes sur le même carnet |
 
-### Partager un carnet
+### 🤝 Partager un carnet
 
-Le propriétaire touche « Partager le profil » et transmet le code affiché. L'autre personne
-choisit « On m'a partagé un chiot » sur la première page et le saisit. Le code sert une seule
-fois, pendant 7 jours.
+1. Le propriétaire touche **Partager le profil** et transmet le code affiché.
+2. L'autre personne choisit **On m'a partagé un chiot** sur la première page et le saisit.
 
-Une personne invitée voit tout le carnet et peut y noter. Seul le propriétaire invite, retire
-des personnes et supprime le profil.
+Le code sert une seule fois, pendant 7 jours. Une personne invitée voit tout le carnet et peut y
+noter. Seul le propriétaire invite, retire des personnes et supprime le profil.
 
 ### Limites de la 1.0.0
 
@@ -72,7 +101,7 @@ SERVER_ADDRESS=127.0.0.1 APP_AUTH_USER_HEADER=Remote-User DB_USER=puphub DB_PASS
 
 Elle écoute alors sur `http://127.0.0.1:8080`, l'adresse attendue par le front.
 
-## Installer sur son serveur
+## 🚀 Installer sur son serveur
 
 Il faut Docker, un reverse proxy en HTTPS et Authelia. Exemple de `docker-compose.yml`, avec
 `https://puphub.example.com` à remplacer par ton adresse :
@@ -136,14 +165,14 @@ L'image du front sert l'application sur le port 80 et relaie `/api` vers le back
 | --- | --- | --- |
 | `API_URL` | Adresse du back, sans chemin | `http://puphub-back:8080` |
 
-## Ajouter à l'écran d'accueil
+## 📱 Ajouter à l'écran d'accueil
 
 L'application s'installe depuis Safari (iOS) ou Chrome (Android) : manifeste dans
 `public/manifest.webmanifest`, icônes dans `public/icons/`, balises dans `index.html`.
 L'installation demande HTTPS. Derrière Authelia, vérifier que l'icône s'affiche sur iOS ;
 sinon, autoriser `/icons/` sans connexion.
 
-## Développer
+## 🛠️ Développer
 
 React + TypeScript (Vite), TanStack Query, Tailwind CSS v4, Tabler Icons, Playwright.
 
@@ -214,7 +243,7 @@ Publier une release GitHub (tag `v1.2.3`) construit l'image, la pousse sur
 `ghcr.io/theorondoux/puphub` (`1.2.3`, `1.2` et `latest`), puis reporte la version dans
 `package.json`.
 
-## Licence
+## 📄 Licence
 
 Copyright (C) 2026 Théo Rondoux
 
