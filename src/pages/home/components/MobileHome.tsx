@@ -7,7 +7,6 @@ import { BlankNotebook } from '@/pages/home/components/BlankNotebook';
 import { HomeHeader } from '@/pages/home/components/HomeHeader';
 import { TodayThread } from '@/pages/home/components/TodayThread';
 import { isBlank } from '@/pages/home/isBlank';
-import { PullToRefresh } from '@/shared/components/sections/PullToRefresh';
 import { QuickActionBar } from '@/shared/components/sections/QuickActionBar';
 import { ButtonLink } from '@/shared/components/ui/Button';
 import { usePuppy } from '@/shared/puppy/puppyContext';
@@ -19,7 +18,7 @@ export function MobileHome({ dashboard }: { dashboard: Dashboard }) {
   const photo = usePhoto(puppy);
 
   return (
-    <PullToRefresh>
+    <>
       <div className="flex items-center justify-between">
         <img src={logo} alt="PupHub" className="h-[30px]" />
         <div className="flex gap-2">
@@ -54,6 +53,6 @@ export function MobileHome({ dashboard }: { dashboard: Dashboard }) {
           </ButtonLink>
         </>
       )}
-    </PullToRefresh>
+    </>
   );
 }

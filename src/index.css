@@ -41,6 +41,10 @@
     @apply bg-paper font-sans text-ink antialiased;
     min-height: 100dvh;
   }
+  /* The app has its own pull to refresh: keep the browser from reloading the page on the same gesture. */
+  @media (max-width: 63.99rem) {
+    html, body { overscroll-behavior-y: contain; }
+  }
   button:not(:disabled),
   summary,
   [type='checkbox'] {

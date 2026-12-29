@@ -11,7 +11,9 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const start = (event: TouchEvent) => {
-    startRef.current = window.scrollY === 0 ? event.touches[0].clientY : null;
+    // Swiping inside a dialog scrolls or closes it: it is not a pull on the page.
+    const isOnPage = !(event.target as Element).closest('dialog');
+    startRef.current = isOnPage && window.scrollY === 0 ? event.touches[0].clientY : null;
   };
   const end = async (event: TouchEvent) => {
     const from = startRef.current;
@@ -23,7 +25,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex flex-1 flex-col overscroll-contain" onTouchStart={start} onTouchEnd={end}>
+    <div className="flex flex-1 flex-col" onTouchStart={start} onTouchEnd={end}>
       {isRefreshing && (
         <div role="status" className="flex h-32 flex-col items-center justify-center gap-2 text-[13px] font-bold">
           <span className="relative grid size-16 place-items-center text-ochre">

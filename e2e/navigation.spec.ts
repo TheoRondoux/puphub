@@ -55,3 +55,24 @@ test('starts each page from its top on phones', async ({ page, isMobile }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Les besoins' })).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('reads any page again when it is pulled down on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Large screens have no pull to refresh');
+  let reads = 0;
+  await mockApi(page, {
+    'GET checklist': () => {
+      reads += 1;
+      return [];
+    },
+  });
+  await page.goto('/checklist');
+  await expect(page.getByText('Une page toute blanche')).toBeVisible();
+  const before = reads;
+
+  await page.getByRole('heading', { level: 1 }).evaluate((target) => {
+    const at = (clientY: number) => [new Touch({ identifier: 1, target, clientX: 100, clientY })];
+    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: at(100), changedTouches: at(100) }));
+    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: at(300) }));
+  });
+  await expect.poll(() => reads).toBeGreaterThan(before);
+});
