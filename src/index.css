@@ -348,11 +348,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 28px 6px 0;
-    padding: 22px 20px 24px;
-    border-radius: 34px 24px 38px 22px / 24px 36px 22px 34px;
-    /* A ring drawn as a shadow: WebKit can leave traces of an offset outline on the next page. */
-    box-shadow: 0 0 0 5px var(--color-paper), 0 0 0 7px var(--color-ochre);
+    margin: 21px -1px 0;
+    padding: 27px 25px 29px;
+    border: 2px solid var(--color-ochre);
+    border-radius: 41px 31px 45px 29px / 31px 43px 29px 41px;
+    /* The ring stays inside the box: WebKit can leave what is painted around it on the next page. */
+    box-shadow: inset 0 0 0 5px var(--color-paper);
     background: var(--color-ochre);
     color: var(--color-cream);
     text-align: center;
