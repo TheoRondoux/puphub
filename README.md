@@ -208,3 +208,9 @@ le `queries.ts` voisin. `client.ts` et `hooks.ts` sont communs.
 Publier une release GitHub (tag `v1.2.3`) construit l'image, la pousse sur
 `ghcr.io/theorondoux/puphub` (`1.2.3`, `1.2` et `latest`), puis reporte la version dans
 `package.json`.
+
+## Licence
+
+PupHub est distribué sous licence [GNU AGPL v3](LICENSE). Tu peux l'utiliser, le modifier et le
+redistribuer ; une version modifiée, même seulement proposée en ligne, doit publier son code
+source sous la même licence.
