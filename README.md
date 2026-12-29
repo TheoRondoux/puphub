@@ -11,6 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.0.0-B45309" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=white" alt="React 19.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL%20v3-2B1A08" alt="Licence AGPL v3"></a>
   <img src="https://img.shields.io/badge/auto--h%C3%A9berg%C3%A9-Docker-F5C26B" alt="Auto-hébergé avec Docker">
 </p>
