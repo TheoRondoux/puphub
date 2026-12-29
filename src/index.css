@@ -331,7 +331,7 @@
   }
   .won .seal {
     border: 3px double var(--color-cream);
-    outline: 2px solid var(--color-ochre);
+    box-shadow: 0 0 0 2px var(--color-ochre);
     background: var(--color-ochre);
     color: var(--color-cream);
     transform: rotate(-7deg);
@@ -346,8 +346,8 @@
     margin: 28px 6px 0;
     padding: 22px 20px 24px;
     border-radius: 34px 24px 38px 22px / 24px 36px 22px 34px;
-    outline: 2px solid var(--color-ochre);
-    outline-offset: 5px;
+    /* A ring drawn as a shadow: WebKit can leave traces of an offset outline on the next page. */
+    box-shadow: 0 0 0 5px var(--color-paper), 0 0 0 7px var(--color-ochre);
     background: var(--color-ochre);
     color: var(--color-cream);
     text-align: center;
