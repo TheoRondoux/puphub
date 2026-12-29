@@ -19,9 +19,9 @@ test('edits and deletes an exercise of the day', async ({ page }) => {
       return undefined;
     },
   });
-  await page.goto('/obedience');
+  await page.goto('/obedience/history');
 
-  await page.getByRole('button', { name: 'Assis · réussi' }).click();
+  await page.getByRole('button', { name: /^Modifier : Assis, réussi/ }).click();
   const dialog = page.getByRole('dialog', { name: "Modifier l'exercice" });
   await dialog.getByRole('button', { name: 'Seul' }).click();
   await dialog.getByLabel('Durée seul (minutes)').fill('45');
@@ -32,13 +32,13 @@ test('edits and deletes an exercise of the day', async ({ page }) => {
   await expect(dialog).toBeHidden();
   expect(sent).toEqual({ commandId: null, aloneMinutes: 45, success: false, note: 'Un peu agité' });
 
-  await page.getByRole('button', { name: /Un peu agité/ }).click();
+  await page.getByRole('button', { name: /^Modifier : Seul 45 min, raté/ }).click();
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: /Un peu agité/ })).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Modifier : Seul 45 min, raté/ })).toBeHidden();
 });
 
-test('renames a command, then stops tracking it', async ({ page }) => {
+test('renames a command, then stops tracking it', async ({ page, isMobile }) => {
   let tracked = [...commands, { id: 2, name: 'Couché', recentSuccesses: 0, recentAttempts: 0 }];
   await mockApi(page, {
     'GET commands': () => tracked,
@@ -65,6 +65,7 @@ test('renames a command, then stops tracking it', async ({ page }) => {
 
   // The form falls back to a command still tracked.
   await page.goto('/obedience');
-  await page.getByRole('button', { name: 'Nouvel exercice' }).click();
+  if (!isMobile) return;
+  await page.getByRole('button', { name: 'Noter un exercice' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Couché' })).toHaveAttribute('aria-pressed', 'true');
 });

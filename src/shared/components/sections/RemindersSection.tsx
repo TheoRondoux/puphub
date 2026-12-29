@@ -1,9 +1,10 @@
-import { IconBell, IconBellRinging, IconClock, IconDogBowl, IconMoon, IconPencil, IconWalk } from '@tabler/icons-react';
+import { IconPencil } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useReminders, useUpdateReminders } from '@/api/reminderSettings/queries';
 import { TimeChips } from '@/shared/components/sections/TimeChips';
 import { EditDialog, type EditField } from '@/shared/components/ui/EditDialog';
 import { Loading, MutationError, QueryError } from '@/shared/components/ui/Feedback';
+import { Modal } from '@/shared/components/ui/Modal';
 import { Toggle } from '@/shared/components/ui/Toggle';
 import type { ReminderSettings } from '@/api/reminderSettings/types';
 
@@ -11,7 +12,6 @@ type ToggleKey = 'walkReminderEnabled' | 'mealReminderEnabled' | 'solitudeRemind
 
 interface Reminder {
   key: ToggleKey;
-  Icon: typeof IconMoon;
   title: string;
   detail: string;
   /** What the pencil button opens; absent when there is nothing to set here. */
@@ -22,7 +22,6 @@ function describeReminders(settings: ReminderSettings): Reminder[] {
   return [
     {
       key: 'walkReminderEnabled',
-      Icon: IconBellRinging,
       title: 'Rappels de sortie',
       detail: `${settings.walkReminderMinutesBefore} min avant chaque sortie`,
       edit: {
@@ -32,10 +31,13 @@ function describeReminders(settings: ReminderSettings): Reminder[] {
         toChanges: ({ minutes }) => ({ walkReminderMinutesBefore: Number(minutes) }),
       },
     },
-    { key: 'mealReminderEnabled', Icon: IconDogBowl, title: 'Repas', detail: 'À chaque heure de repas' },
+    {
+      key: 'mealReminderEnabled',
+      title: 'Repas',
+      detail: settings.mealTimes.join(', ') || 'Aucune heure de repas',
+    },
     {
       key: 'solitudeReminderEnabled',
-      Icon: IconClock,
       title: 'Séance de solitude',
       detail: `Tous les jours à ${settings.solitudeTime}`,
       edit: {
@@ -45,7 +47,6 @@ function describeReminders(settings: ReminderSettings): Reminder[] {
     },
     {
       key: 'quietHoursEnabled',
-      Icon: IconMoon,
       title: 'Silence la nuit',
       detail: `De ${settings.quietStart} à ${settings.quietEnd}`,
       edit: {
@@ -64,48 +65,41 @@ export function RemindersSection() {
   const updateReminders = useUpdateReminders();
   const [editedKey, setEditedKey] = useState<ToggleKey | null>(null);
   if (isError) return <QueryError />;
-  if (!settings) return <Loading />;
+  if (!settings) return <Loading heading />;
 
   const save = (changes: Partial<ReminderSettings>) => updateReminders.mutate({ ...settings, ...changes });
   const reminders = describeReminders(settings);
   const edited = reminders.find(({ key }) => key === editedKey);
 
   return (
-    <section aria-label="Rappels" className="flex flex-col gap-2.5">
-      <h3 className="flex items-center gap-2 text-[17px] font-extrabold">
-        <IconWalk size={20} aria-hidden className="text-ink" />
-        Sorties
-      </h3>
+    <section aria-label="Rappels">
+      <h2 className="heading">Sorties</h2>
       <TimeChips label="Heures de sortie" article="la" noun="sortie" times={settings.walkTimes} max={24}
         onChange={(walkTimes) => save({ walkTimes })} />
-      <h3 className="flex items-center gap-2 text-[17px] font-extrabold">
-        <IconDogBowl size={20} aria-hidden className="text-ink" />
-        Repas
-      </h3>
-      <TimeChips label="Heures de repas" article="le" noun="repas" times={settings.mealTimes} max={12}
-        onChange={(mealTimes) => save({ mealTimes })} />
-      <h3 className="flex items-center gap-2 text-[17px] font-extrabold">
-        <IconBell size={20} aria-hidden className="text-ink" />
-        Notifications
-      </h3>
-      <ul className="flex flex-col gap-2.5">
-        {reminders.map(({ key, Icon, title, detail, edit }) => (
-          <li key={key} className="flex items-center gap-3 rounded-2xl border border-caramel bg-milk px-3.5 py-3">
-            <Icon aria-hidden className="shrink-0 text-ink" />
+      <h2 className="heading">Notifications</h2>
+      <ul>
+        {reminders.map(({ key, title, detail, edit }) => (
+          <li key={key} className="line">
             <div className="min-w-0 flex-1">
-              <div className="font-extrabold">{title}</div>
-              <div className="text-[13px]">{detail}</div>
+              <b className="block">{title}</b>
+              <span className="detail">{detail}</span>
             </div>
-            {edit && (
-              <button type="button" aria-label={`Modifier : ${title}`} onClick={() => setEditedKey(key)}
-                className="grid size-11 shrink-0 place-items-center">
-                <IconPencil size={20} aria-hidden />
+            {(edit || key === 'mealReminderEnabled') && (
+              <button type="button" aria-label={`Modifier : ${title}`} className="icon-button"
+                onClick={() => setEditedKey(key)}>
+                <IconPencil size={18} aria-hidden />
               </button>
             )}
             <Toggle label={title} checked={settings[key]} onChange={(checked) => save({ [key]: checked })} />
           </li>
         ))}
       </ul>
+      {editedKey === 'mealReminderEnabled' && (
+        <Modal title="Repas" onClose={() => setEditedKey(null)}>
+          <TimeChips label="Heures de repas" article="le" noun="repas" times={settings.mealTimes} max={12}
+            onChange={(mealTimes) => save({ mealTimes })} />
+        </Modal>
+      )}
       {edited?.edit && (
         <EditDialog
           title={edited.title}

@@ -9,12 +9,12 @@ export const useWalks = (from: string, to: string) =>
 
 export function useCreateWalk() {
   const puppyId = usePuppyId();
-  return useApiMutation((walk: NewWalk) => api.post<Walk>(`${puppyPath(puppyId)}/walks`, walk));
+  return useApiMutation((walk: NewWalk) => api.post<Walk>(`${puppyPath(puppyId)}/walks`, walk), 'Balade enregistrée.');
 }
 
 export function useUpdateWalk() {
   const puppyId = usePuppyId();
-  return useApiMutation(({ id, ...walk }: Walk) => api.put<Walk>(`${puppyPath(puppyId)}/walks/${id}`, walk));
+  return useApiMutation(({ id, ...walk }: Walk) => api.put<Walk>(`${puppyPath(puppyId)}/walks/${id}`, walk), 'Balade enregistrée.');
 }
 
 export function useDeleteWalk() {

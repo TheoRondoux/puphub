@@ -76,6 +76,8 @@ export function Modal({ title, onClose, children }: ModalProps) {
       tabIndex={-1}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // A dialog opened from this one handles its own dismissal.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         close();
       }}
@@ -83,9 +85,9 @@ export function Modal({ title, onClose, children }: ModalProps) {
       onClose={(event) => {
         if (!event.currentTarget.open) onClose();
       }}
-      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-milk px-5 pt-3 pb-[max(env(safe-area-inset-bottom),24px)] text-ink outline-none backdrop:bg-night/60 sm:my-auto sm:max-w-[520px] sm:rounded-[22px] sm:p-[22px] motion-safe:transition-[translate] ${animationClass}`}
+      className={`mx-auto mt-auto mb-0 max-h-[94dvh] w-full max-w-none overflow-auto rounded-t-3xl bg-paper px-[26px] pt-3 pb-[max(env(safe-area-inset-bottom),24px)] text-ink outline-none backdrop:bg-ink/60 sm:my-auto sm:max-w-[520px] sm:rounded-[20px] sm:border-[1.5px] sm:border-ink/35 sm:px-[30px] sm:pt-[22px] sm:pb-7 motion-safe:transition-[translate] ${animationClass}`}
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {/* The touch area is larger than the visible bar. */}
         <div
           aria-hidden
@@ -94,12 +96,12 @@ export function Modal({ title, onClose, children }: ModalProps) {
           onPointerMove={drag}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          className="-mx-5 -my-3 flex touch-none justify-center py-3 sm:hidden"
+          className="-mx-[26px] -my-3 flex touch-none justify-center py-3 sm:hidden"
         >
-          <div className="h-[5px] w-11 rounded-full bg-caramel" />
+          <div className="h-[5px] w-11 rounded-full bg-rule" />
         </div>
         <div className="flex items-center justify-between">
-          <h2 id={titleId} className="text-[22px] font-extrabold">
+          <h2 id={titleId} className="text-[28px] leading-tight font-extrabold">
             {title}
           </h2>
           <button type="button" aria-label="Fermer" onClick={() => close()} className="grid size-11 place-items-center">

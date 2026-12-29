@@ -15,9 +15,9 @@ test('corrects and deletes a need', async ({ page }) => {
       return undefined;
     },
   });
-  await page.goto('/needs');
+  await page.goto('/needs/history');
 
-  await page.getByRole('button', { name: '10:15 · Pipi' }).click();
+  await page.getByRole('button', { name: /^Modifier : Pipi/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Modifier le besoin' });
   await dialog.getByRole('button', { name: 'Caca' }).click();
   await dialog.getByLabel('Heure').fill('09:40');
@@ -27,10 +27,10 @@ test('corrects and deletes a need', async ({ page }) => {
   await expect(dialog).toBeHidden();
   expect(sent).toEqual({ type: 'POO', occurredAt: '2026-12-27T09:40', outdoor: false, location: null, note: null });
 
-  await page.getByRole('button', { name: /09:40 · Caca/ }).click();
+  await page.getByRole('button', { name: /^Modifier : Caca, accident.*09:40/ }).click();
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("Aucun besoin noté sur cette période")).toBeVisible();
+  await expect(page.getByText('Une page toute blanche')).toBeVisible();
 });
 
 test('corrects and deletes a walk', async ({ page }) => {
@@ -48,9 +48,9 @@ test('corrects and deletes a walk', async ({ page }) => {
       return undefined;
     },
   });
-  await page.goto('/walks');
+  await page.goto('/walks/history');
 
-  await page.getByRole('button', { name: /Parc · 30 min/ }).click();
+  await page.getByRole('button', { name: /^Modifier : Parc, 30 min/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Modifier la balade' });
   await dialog.getByRole('button', { name: 'Augmenter la durée' }).click();
   await dialog.getByLabel('Lieu').fill('Forêt');
@@ -60,8 +60,8 @@ test('corrects and deletes a walk', async ({ page }) => {
   // The start is kept, not recomputed from the current time.
   expect(sent).toEqual({ startedAt: '2026-12-26T18:00', durationMinutes: 35, location: 'Forêt', note: 'Calme' });
 
-  await page.getByRole('button', { name: /Forêt · 35 min/ }).click();
+  await page.getByRole('button', { name: /^Modifier : Forêt, 35 min/ }).click();
   await dialog.getByRole('button', { name: 'Supprimer' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Aucune balade sur cette période')).toBeVisible();
+  await expect(page.getByText('Une page toute blanche')).toBeVisible();
 });

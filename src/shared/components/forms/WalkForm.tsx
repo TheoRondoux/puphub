@@ -3,6 +3,7 @@ import { useCreateWalk, useDeleteWalk, useUpdateWalk } from '@/api/walk/queries'
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
+import { showSnack } from '@/shared/snackbar/store';
 import { formatDuration, getDatePart, getTimePart, toDateTime } from '@/shared/lib/format';
 import type { Walk } from '@/api/walk/types';
 
@@ -18,6 +19,14 @@ export function WalkForm({ walk, onSaved }: WalkFormProps) {
   const createWalk = useCreateWalk();
   const updateWalk = useUpdateWalk();
   const deleteWalk = useDeleteWalk();
+  // Removing a walk can be undone: it is recorded again.
+  const remove = ({ id, ...removed }: Walk) =>
+    deleteWalk.mutate(id, {
+      onSuccess: () => {
+        showSnack({ tone: 'success', text: 'Balade supprimée.', action: { label: 'Annuler', run: () => createWalk.mutate(removed) } });
+        onSaved?.();
+      },
+    });
   const [duration, setDuration] = useState(walk?.durationMinutes ?? 30);
   const isPending = createWalk.isPending || updateWalk.isPending || deleteWalk.isPending;
 
@@ -43,16 +52,16 @@ export function WalkForm({ walk, onSaved }: WalkFormProps) {
     else createWalk.mutate(values, options);
   }
 
-  const stepClass = 'h-12 w-12 rounded-2xl border border-caramel bg-cream text-2xl font-bold';
+  const stepClass = 'chip w-14 text-2xl';
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <button type="button" aria-label="Diminuer la durée" className={stepClass}
           onClick={() => setDuration((value) => Math.max(STEP_MINUTES, value - STEP_MINUTES))}>
           −
         </button>
-        <output aria-label="Durée" className="text-3xl font-extrabold text-ink">
+        <output aria-label="Durée" className="figure text-center text-4xl">
           {formatDuration(duration)}
         </output>
         <button type="button" aria-label="Augmenter la durée" className={stepClass}
@@ -61,7 +70,7 @@ export function WalkForm({ walk, onSaved }: WalkFormProps) {
         </button>
       </div>
       {walk && (
-        <div className="flex gap-2.5">
+        <div className="flex gap-4">
           <Field label="Date">
             <input name="date" type="date" required defaultValue={getDatePart(walk.startedAt)} className="field" />
           </Field>
@@ -80,7 +89,7 @@ export function WalkForm({ walk, onSaved }: WalkFormProps) {
       <MutationError visible={createWalk.isError || updateWalk.isError || deleteWalk.isError} />
       <Button type="submit" disabled={isPending}>{walk ? 'Enregistrer' : 'Terminer la balade'}</Button>
       {walk && (
-        <Button variant="secondary" disabled={isPending} onClick={() => deleteWalk.mutate(walk.id, { onSuccess: () => onSaved?.() })}>
+        <Button variant="outline" disabled={isPending} onClick={() => remove(walk)}>
           Supprimer
         </Button>
       )}

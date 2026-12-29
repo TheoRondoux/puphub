@@ -1,98 +1,56 @@
-import { IconBellRinging, IconTrophy } from '@tabler/icons-react';
+import { IconBellRinging, IconChevronRight } from '@tabler/icons-react';
 import { Link } from 'react-router';
-import { useDashboard } from '@/api/dashboard/queries';
+import type { Dashboard } from '@/api/dashboard/types';
 import { usePhoto } from '@/api/puppyPhoto/queries';
-import logoMark from '@/assets/logo-mark.png';
-import { QuickActionBar } from '@/pages/home/components/QuickActionBar';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Loading, QueryError } from '@/shared/components/ui/Feedback';
-import { getAchievementKey, getAchievementTitle } from '@/shared/achievements';
-import { getStepTitle, stepIcons } from '@/shared/dayStep';
-import { formatDuration, formatLongDate } from '@/shared/lib/format';
+import logo from '@/assets/logo.png';
+import { BlankNotebook, HomeHeader, isBlank, TodayThread } from '@/pages/home/components/HomeContent';
+import { PullToRefresh } from '@/shared/components/sections/PullToRefresh';
+import { QuickActionBar } from '@/shared/components/sections/QuickActionBar';
+import { ButtonLink } from '@/shared/components/ui/Button';
 import { usePuppy } from '@/shared/puppy/puppyContext';
 
-export function MobileHome() {
+const circled = 'grid h-11 w-[46px] place-items-center overflow-hidden border-2 border-ink rounded-(--hand)';
+
+export function MobileHome({ dashboard }: { dashboard: Dashboard }) {
   const puppy = usePuppy();
   const photo = usePhoto(puppy);
-  const { data: dashboard, isError } = useDashboard();
-
-  if (isError) return <QueryError />;
-  if (!dashboard) return <Loading />;
-
-  const { upcomingSteps, cleanliness, solitude } = dashboard;
-  const nextWalk = upcomingSteps.find((step) => step.category === 'WALK');
-  const main = dashboard.achievements.filter(
-    (achievement) => achievement.category === 'CLEANLINESS' || achievement.category === 'SOLITUDE',
-  );
-  // The two oldest trophies, then the one being worked on.
-  const highlighted = [
-    ...main.filter((achievement) => achievement.status === 'UNLOCKED').slice(0, 2),
-    ...main.filter((achievement) => achievement.status === 'IN_PROGRESS').slice(0, 1),
-  ];
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-semibold">{formatLongDate(dashboard.date)}</p>
-          <h1 className="text-[26px] font-extrabold">Bonjour, {puppy.name}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link to="/reminders" aria-label="Rappels" className="grid size-11 place-items-center rounded-full bg-sand text-ink">
-            <IconBellRinging size={22} aria-hidden />
+    <PullToRefresh>
+      <div className="flex items-center justify-between">
+        <img src={logo} alt="PupHub" className="h-[30px]" />
+        <div className="flex gap-2">
+          <Link to="/reminders" aria-label="Rappels" className={`${circled} -rotate-4`}>
+            <IconBellRinging size={20} aria-hidden />
           </Link>
-          <Link to="/profile" aria-label={`Profil de ${puppy.name}`}>
-            <img src={photo ?? logoMark} alt="" className="size-12 rounded-full bg-night object-cover p-1.5" />
+          <Link to="/profile" aria-label={`Profil de ${puppy.name}`} className={`${circled} rotate-3`}>
+            {photo ? (
+              <img src={photo} alt="" className="size-full object-cover" />
+            ) : (
+              <span aria-hidden className="text-[21px] font-extrabold">
+                {puppy.name.charAt(0).toUpperCase()}
+              </span>
+            )}
           </Link>
         </div>
-      </header>
-
-      <section className="rounded-[20px] bg-caramel p-5">
-        <div className="text-sm font-bold">Prochaine sortie</div>
-        <div className="text-3xl font-extrabold">{nextWalk?.plannedTime ?? 'Aucune'}</div>
-        <div className="mt-4 text-[13px] font-semibold">
-          Propreté du jour : {cleanliness.outdoorToday} / {cleanliness.totalToday} · Solitude : {formatDuration(solitude.reachedMinutes ?? 0)}
-        </div>
-      </section>
-
-      <QuickActionBar />
-
-      <section>
-        <h2 className="mb-2.5 text-lg font-extrabold">Succès</h2>
-        {highlighted.length === 0 && <EmptyState Icon={IconTrophy} title="Aucun succès en cours" />}
-        <ul className="grid grid-cols-3 gap-2.5 empty:hidden">
-          {highlighted.map((achievement) => (
-            <li
-              key={getAchievementKey(achievement)}
-              className={`rounded-2xl p-3 ${achievement.status === 'UNLOCKED' ? 'bg-caramel' : 'border-2 border-dashed border-caramel'}`}
-            >
-              <div className="font-extrabold">{getAchievementTitle(achievement)}</div>
-              <div className="mt-1 text-xs">{achievement.status === 'UNLOCKED' ? 'Débloqué' : `En cours · ${achievement.progressPercent} %`}</div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
-          <IconBellRinging size={20} aria-hidden className="text-ink" />
-          Rappels à venir
-        </h2>
-        {upcomingSteps.length === 0 && <EmptyState Icon={IconBellRinging} title="Plus rien de prévu aujourd'hui" />}
-        <ul className="flex flex-col gap-2 empty:hidden">
-          {upcomingSteps.slice(0, 3).map((step) => {
-            const Icon = stepIcons[step.category];
-            return (
-              <li key={step.id} className="flex items-center gap-3 rounded-2xl border border-caramel bg-milk px-3.5 py-3">
-                <Icon size={22} aria-hidden className="shrink-0 text-ink" />
-                <span className="min-w-14 font-extrabold">{step.plannedTime}</span>
-                <span>{getStepTitle(step)}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <Link to="/day" className="self-end text-sm font-bold text-ink underline">Voir et modifier ma journée</Link>
-      </section>
-    </div>
+      </div>
+      <div className="mt-6">
+        <HomeHeader dashboard={dashboard} />
+      </div>
+      {isBlank(dashboard) ? (
+        <BlankNotebook />
+      ) : (
+        <>
+          <div className="mb-7">
+            <QuickActionBar />
+          </div>
+          <TodayThread />
+          <ButtonLink to="/day" variant="outline" className="mt-4">
+            Voir et modifier toute la journée
+            <IconChevronRight size={18} aria-hidden />
+          </ButtonLink>
+        </>
+      )}
+    </PullToRefresh>
   );
 }

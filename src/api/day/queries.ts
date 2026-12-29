@@ -25,5 +25,5 @@ export function useSaveDayStep(date: string) {
 
 export function useDeleteDayStep() {
   const puppyId = usePuppyId();
-  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/days/steps/${id}`));
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/days/steps/${id}`), 'Étape supprimée.');
 }

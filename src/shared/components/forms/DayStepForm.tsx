@@ -48,7 +48,7 @@ export function DayStepForm({ step, date, onDone }: DayStepFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {step ? (
         <Segmented
           label="Statut"
@@ -74,7 +74,7 @@ export function DayStepForm({ step, date, onDone }: DayStepFormProps) {
           </Field>
         </>
       )}
-      <div className="flex gap-2.5">
+      <div className="flex gap-4">
         <Field label="Heure prévue">
           <input name="plannedTime" type="time" required defaultValue={step?.plannedTime} className="field" />
         </Field>
@@ -94,7 +94,7 @@ export function DayStepForm({ step, date, onDone }: DayStepFormProps) {
       <Button type="submit" disabled={saveStep.isPending}>Enregistrer</Button>
       {step && (
         <Button
-          variant="secondary"
+          variant="outline"
           disabled={deleteStep.isPending}
           onClick={() => deleteStep.mutate(step.id, { onSuccess: onDone })}
         >

@@ -1,38 +1,43 @@
-import { NavLink } from 'react-router';
+import { IconPlus } from '@tabler/icons-react';
+import { Link, useLocation } from 'react-router';
+import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 import { bottomLinks } from './navigation';
 
 export function BottomNav() {
+  const { pathname } = useLocation();
+  const { openAction } = useQuickActions();
+  const section = `/${pathname.split('/')[1]}`;
+
+  const tab = ({ to, label, Icon, paths }: (typeof bottomLinks)[number]) => {
+    const isActive = paths.includes(section);
+    return (
+      <Link
+        key={to}
+        to={to}
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex min-h-11 flex-col items-center justify-center gap-0.5 ${isActive ? 'text-ochre' : ''}`}
+      >
+        {/* The selected tab is circled by hand. */}
+        <span className={`border-2 px-3 py-[3px] ${isActive ? '-rotate-4 rounded-(--hand) border-ochre' : 'border-transparent'}`}>
+          <Icon size={22} aria-hidden />
+        </span>
+        {label}
+      </Link>
+    );
+  };
+
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-10 flex bg-night px-1.5 pt-2 pb-[max(env(safe-area-inset-bottom),18px)]"
+      className="bottom-bar fixed inset-x-0 bottom-0 z-10 grid grid-cols-[1fr_1fr_80px_1fr_1fr] items-center pt-2 pb-[max(env(safe-area-inset-bottom),12px)] text-xs font-extrabold"
     >
-      {bottomLinks.map(({ to, label, Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end
-          className={({ isActive }) =>
-            `flex min-w-0 flex-1 flex-col items-center gap-1 text-[11px] ${
-              isActive ? 'font-extrabold text-cream' : 'font-semibold text-caramel'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              {/* Pill behind the icon: the selected tab must not rely on a shade of text alone. */}
-              <span
-                className={`grid h-8 w-14 place-items-center rounded-full motion-safe:transition-colors ${
-                  isActive ? 'bg-caramel text-ink' : ''
-                }`}
-              >
-                <Icon size={22} aria-hidden />
-              </span>
-              {label}
-            </>
-          )}
-        </NavLink>
-      ))}
+      {bottomLinks.slice(0, 2).map(tab)}
+      <button type="button" aria-label="Noter un besoin" onClick={() => openAction('need')} className="grid place-items-center">
+        <span className="grid h-[52px] w-[54px] place-items-center rounded-(--hand) bg-ochre text-cream">
+          <IconPlus size={30} aria-hidden />
+        </span>
+      </button>
+      {bottomLinks.slice(2).map(tab)}
     </nav>
   );
 }

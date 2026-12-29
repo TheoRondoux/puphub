@@ -48,9 +48,10 @@ src/
   layouts/             coque de l'application et mises en page (PageLayout, SplitLayout)
   pages/<page>/        la page et, dans components/, ce qui n'appartient qu'à elle
   shared/components/
-    ui/                design system (Button, Card, Modal, Field…)
+    ui/                design system (Button, Modal, Field, LogLine…)
     forms/             formulaires utilisés par plusieurs pages et les modales
     sections/          blocs utilisés par plusieurs pages
+  shared/snackbar/   messages affichés en bas de l'écran
   shared/              helpers, actions rapides
   api/<contrôleur>/    appels TanStack Query et types, un dossier par contrôleur du back
 ```

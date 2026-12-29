@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../client';
 import { puppyPath, useApiMutation } from '../hooks';
 import { uploadPhoto } from '../puppyPhoto/queries';
@@ -20,3 +20,13 @@ export const useSavePuppy = () =>
     }
     return puppy;
   });
+
+/** Erases the puppy and everything recorded about it, then starts over. */
+export function useDeletePuppy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (puppyId: number) => api.delete(puppyPath(puppyId)),
+    // Reset rather than invalidate: the cached puppy must not stay on screen.
+    onSuccess: () => queryClient.resetQueries(),
+  });
+}

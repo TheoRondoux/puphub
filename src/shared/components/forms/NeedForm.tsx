@@ -1,10 +1,10 @@
-import { IconDroplet, IconPaw } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
 import { useCreateNeed, useDeleteNeed, useUpdateNeed } from '@/api/need/queries';
 import { Button } from '@/shared/components/ui/Button';
 import { MutationError } from '@/shared/components/ui/Feedback';
 import { Field } from '@/shared/components/ui/Field';
 import { Segmented } from '@/shared/components/ui/Segmented';
+import { showSnack } from '@/shared/snackbar/store';
 import { getDatePart, getTimePart, toIsoDate, toTime } from '@/shared/lib/format';
 import type { Need, NeedType } from '@/api/need/types';
 
@@ -18,6 +18,14 @@ export function NeedForm({ need, onSaved }: NeedFormProps) {
   const createNeed = useCreateNeed();
   const updateNeed = useUpdateNeed();
   const deleteNeed = useDeleteNeed();
+  // Removing a need can be undone: it is recorded again.
+  const remove = ({ id, ...removed }: Need) =>
+    deleteNeed.mutate(id, {
+      onSuccess: () => {
+        showSnack({ tone: 'success', text: 'Besoin supprimé.', action: { label: 'Annuler', run: () => createNeed.mutate(removed) } });
+        onSaved?.();
+      },
+    });
   const [type, setType] = useState<NeedType>(need?.type ?? 'PEE');
   const isPending = createNeed.isPending || updateNeed.isPending || deleteNeed.isPending;
 
@@ -43,17 +51,17 @@ export function NeedForm({ need, onSaved }: NeedFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <Segmented
         label="Type de besoin"
         value={type}
         onChange={setType}
         options={[
-          { value: 'PEE', label: <><IconDroplet size={18} aria-hidden />Pipi</> },
-          { value: 'POO', label: <><IconPaw size={18} aria-hidden />Caca</> },
+          { value: 'PEE', label: 'Pipi' },
+          { value: 'POO', label: 'Caca' },
         ]}
       />
-      <div className="flex gap-2.5">
+      <div className="flex gap-4">
         <Field label="Date">
           <input name="date" type="date" required defaultValue={need ? getDatePart(need.occurredAt) : toIsoDate(new Date())} className="field" />
         </Field>
@@ -65,8 +73,8 @@ export function NeedForm({ need, onSaved }: NeedFormProps) {
         {/* A need recorded without a place can be corrected without giving one. */}
         <input name="place" required={!need} maxLength={120} defaultValue={need ? (need.location ?? '') : 'Dehors, jardin'} className="field" />
       </Field>
-      <label className="flex min-h-11 items-center gap-3 font-bold">
-        <input name="accident" type="checkbox" defaultChecked={need?.outdoor === false} className="size-5 accent-caramel" />
+      <label className="flex min-h-11 items-center gap-3 font-extrabold">
+        <input name="accident" type="checkbox" defaultChecked={need?.outdoor === false} className="box" />
         C'était un accident à l'intérieur
       </label>
       <Field label="Note libre">
@@ -75,7 +83,7 @@ export function NeedForm({ need, onSaved }: NeedFormProps) {
       <MutationError visible={createNeed.isError || updateNeed.isError || deleteNeed.isError} />
       <Button type="submit" disabled={isPending}>Enregistrer</Button>
       {need && (
-        <Button variant="secondary" disabled={isPending} onClick={() => deleteNeed.mutate(need.id, { onSuccess: () => onSaved?.() })}>
+        <Button variant="outline" disabled={isPending} onClick={() => remove(need)}>
           Supprimer
         </Button>
       )}

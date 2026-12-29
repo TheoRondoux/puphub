@@ -1,13 +1,5 @@
-import { IconCalendarEvent, IconClock, IconDogBowl, IconPaw, IconWalk, type Icon } from '@tabler/icons-react';
-import type { DayStep, StepCategory, StepStatus, StepTitleCode } from '@/api/day/types';
-
-export const stepIcons: Record<StepCategory, Icon> = {
-  MEAL: IconDogBowl,
-  WALK: IconWalk,
-  EXERCISE: IconPaw,
-  SOLITUDE: IconClock,
-  OTHER: IconCalendarEvent,
-};
+import type { DayStep, StepStatus, StepTitleCode } from '@/api/day/types';
+import { toTime } from '@/shared/lib/format';
 
 export const statusLabels: Record<StepStatus, string> = {
   TODO: 'À faire',
@@ -27,3 +19,10 @@ const titleLabels: Record<StepTitleCode, string> = {
 };
 
 export const getStepTitle = ({ title, titleCode }: DayStep) => title ?? (titleCode ? titleLabels[titleCode] : '');
+
+/** The first step still to do from now on, or else the first one left. */
+export function getNextStep(steps: DayStep[]) {
+  const todo = steps.filter((step) => step.status === 'TODO');
+  const now = toTime(new Date());
+  return todo.find((step) => step.plannedTime >= now) ?? todo[0];
+}

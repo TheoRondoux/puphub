@@ -1,59 +1,129 @@
-import { IconTrophy } from '@tabler/icons-react';
-import { Link } from 'react-router';
+import { IconLock, IconTrophy } from '@tabler/icons-react';
 import { useAchievements } from '@/api/achievement/queries';
-import { PageLayout } from '@/layouts/PageLayout';
-import { AchievementCard } from '@/pages/achievements/components/AchievementCard';
+import type { Achievement, AchievementCategory } from '@/api/achievement/types';
+import { PageHeader, PageLayout } from '@/layouts/PageLayout';
+import { SplitLayout } from '@/layouts/SplitLayout';
+import { Stamp } from '@/pages/achievements/components/Stamp';
 import { getAchievementKey } from '@/shared/achievements';
+import { ButtonLink } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Loading, QueryError } from '@/shared/components/ui/Feedback';
-import { ProgressBar } from '@/shared/components/ui/ProgressBar';
+import { Loading, QueryError, SubtitleBone } from '@/shared/components/ui/Feedback';
+import { Meter } from '@/shared/components/ui/Meter';
+import { useIsDesktop } from '@/shared/lib/useMediaQuery';
 import { usePuppy } from '@/shared/puppy/puppyContext';
-import type { AchievementCategory } from '@/api/achievement/types';
 
-const categories: { value: AchievementCategory; title: string }[] = [
-  { value: 'CLEANLINESS', title: 'Propreté' },
-  { value: 'SOLITUDE', title: 'Solitude' },
-  { value: 'OBEDIENCE', title: 'Exercices' },
-  { value: 'FINAL', title: 'Trophée final' },
-];
+function Category({ title, value, achievements }: { title: string; value: AchievementCategory; achievements: Achievement[] }) {
+  const shown = achievements.filter((achievement) => achievement.category === value);
+  return (
+    <section aria-label={title}>
+      <h2 className="heading">{title}</h2>
+      {shown.length === 0 && <p className="hint">Aucun tampon ici pour le moment.</p>}
+      <ul className="stamps">
+        {shown.map((achievement) => (
+          <Stamp key={getAchievementKey(achievement)} achievement={achievement} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The trophy earned once every other stamp is. */
+function FinalTrophy({ achievements }: { achievements: Achievement[] }) {
+  const others = achievements.filter((achievement) => achievement.category !== 'FINAL');
+  const won = others.filter((achievement) => achievement.status === 'UNLOCKED').length;
+  const isWon = achievements.some((item) => item.category === 'FINAL' && item.status === 'UNLOCKED');
+
+  return (
+    <section aria-label="Trophée final" className="hero">
+      <span className="hero-seal">
+        <IconTrophy size={52} aria-hidden />
+        {!isWon && (
+          <span className="absolute -right-1.5 -bottom-0.5 grid size-9 place-items-center rounded-full border-2 border-cream bg-ink text-cream">
+            <IconLock size={18} aria-hidden />
+          </span>
+        )}
+      </span>
+      <span className="mt-4 text-sm font-bold">Le trophée final</span>
+      <span className="text-[32px] leading-tight font-extrabold">Chiot parfait</span>
+      <span className="mt-1.5 text-sm">
+        {isWon ? 'Débloqué, bravo à vous deux !' : `Encore ${others.length - won} tampons pour le débloquer`}
+      </span>
+      <span className="hero-steps" role="img" aria-label={`${won} tampons sur ${others.length}`}>
+        {others.map((achievement, index) => (
+          <i key={getAchievementKey(achievement)} className={index < won ? 'on' : ''} />
+        ))}
+      </span>
+    </section>
+  );
+}
 
 export function AchievementsPage() {
   const puppy = usePuppy();
+  const isDesktop = useIsDesktop();
   const { data, isError } = useAchievements();
-  if (isError) return <QueryError />;
-  if (!data) return <Loading />;
+
+  const title = (
+    <>
+      Les tampons de <em>{puppy.name}</em>
+    </>
+  );
+  if (isError || !data) {
+    return (
+      <PageLayout title={title} subtitle={!isError && <SubtitleBone />}>
+        {isError ? <QueryError /> : <Loading shape="stamps" heading />}
+      </PageLayout>
+    );
+  }
 
   const { achievements, unlockedCount, totalCount } = data;
+  if (achievements.length === 0) {
+    return (
+      <PageLayout title={title}>
+        <EmptyState hint="Aucun tampon pour l'instant. Choisis des objectifs à atteindre.">
+          <ButtonLink to="/goals">Choisir les objectifs</ButtonLink>
+        </EmptyState>
+      </PageLayout>
+    );
+  }
+  const header = { title, subtitle: `${unlockedCount} tampons sur ${totalCount}` };
+  const meter = <Meter label="Tampons débloqués" value={totalCount ? (unlockedCount / totalCount) * 100 : 0} />;
+  const customize = (
+    <ButtonLink to="/goals" variant="outline" className="mt-8">Personnaliser les objectifs</ButtonLink>
+  );
+  const cleanliness = <Category title="Propreté" value="CLEANLINESS" achievements={achievements} />;
+  const solitude = <Category title="Solitude" value="SOLITUDE" achievements={achievements} />;
+  const obedience = <Category title="Obéissance" value="OBEDIENCE" achievements={achievements} />;
+  const trophy = <FinalTrophy achievements={achievements} />;
 
+  if (!isDesktop) {
+    return (
+      <PageLayout {...header}>
+        {meter}
+        {trophy}
+        {cleanliness}
+        {solitude}
+        {obedience}
+        {customize}
+      </PageLayout>
+    );
+  }
   return (
-    <PageLayout title="Succès" subtitle={`Les trophées de ${puppy.name}`}>
-      <div className="mb-4 flex items-center gap-3.5 rounded-[18px] bg-night p-4 text-cream">
-        <IconTrophy size={32} aria-hidden className="text-caramel" />
-        <div className="flex-1 [&_[role=progressbar]]:bg-cream/25">
-          <p className="mb-2 text-lg font-extrabold">{unlockedCount} succès sur {totalCount}</p>
-          <ProgressBar label="Succès débloqués" value={(unlockedCount / totalCount) * 100} />
-        </div>
-      </div>
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        {categories.map(({ value, title }) => (
-          <section key={value} aria-label={title} className={value === 'FINAL' ? 'lg:col-span-3' : ''}>
-            <h2 className="mb-2 text-[17px] font-extrabold">{title}</h2>
-            {!achievements.some((achievement) => achievement.category === value) && (
-              <EmptyState Icon={IconTrophy} title="Aucun succès ici pour l'instant" />
-            )}
-            <ul className="flex flex-col gap-2 empty:hidden">
-              {achievements
-                .filter((achievement) => achievement.category === value)
-                .map((achievement) => (
-                  <AchievementCard key={getAchievementKey(achievement)} achievement={achievement} />
-                ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <Link to="/goals" className="mt-4 block text-center font-bold text-ink underline">
-        Personnaliser les objectifs
-      </Link>
-    </PageLayout>
+    <SplitLayout
+      left={
+        <>
+          <PageHeader {...header} />
+          {meter}
+          {cleanliness}
+          {solitude}
+        </>
+      }
+      right={
+        <>
+          {trophy}
+          {obedience}
+          {customize}
+        </>
+      }
+    />
   );
 }
