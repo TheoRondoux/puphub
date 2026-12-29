@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Puppy } from '@/api/puppy/types';
 import { Button } from '@/shared/components/ui/Button';
 import { PuppyContext } from '@/shared/puppy/puppyContext';
+import { Join } from '@/pages/onboarding/components/Join';
 import { Welcome } from '@/pages/onboarding/components/Welcome';
 import { Frame } from '@/pages/onboarding/components/Frame';
 import { Schedule } from '@/pages/onboarding/components/Schedule';
@@ -17,13 +18,30 @@ interface OnboardingProps {
   onDone: () => void;
 }
 
-/** A welcome page, then four steps to open the notebook of a new puppy. */
+/** A welcome page, then four steps to open the notebook of a new puppy, or a code to join one. */
 export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
   const [step, setStep] = useState<number | null>(null);
+  const [isJoining, setIsJoining] = useState(false);
 
   if (step === null) {
+    if (isJoining) {
+      return (
+        <Join
+          onBack={() => {
+            setIsJoining(false);
+            onDone();
+          }}
+          onDone={onDone}
+        />
+      );
+    }
     return (
       <Welcome
+        onJoin={() => {
+          // The success screen shows after the puppy is there, as the steps of a new notebook do.
+          onStart();
+          setIsJoining(true);
+        }}
         onStart={() => {
           onStart();
           setStep(0);

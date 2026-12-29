@@ -14,7 +14,7 @@ export function useCreateWalk() {
 
 export function useUpdateWalk() {
   const puppyId = usePuppyId();
-  return useApiMutation(({ id, ...walk }: Walk) => api.put<Walk>(`${puppyPath(puppyId)}/walks/${id}`, walk), 'Balade enregistrée.');
+  return useApiMutation(({ id, ...walk }: NewWalk & { id: number }) => api.put<Walk>(`${puppyPath(puppyId)}/walks/${id}`, walk), 'Balade enregistrée.');
 }
 
 export function useDeleteWalk() {

@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AppLayout } from '@/layouts/AppLayout';
+import { AccessPage } from '@/pages/access/AccessPage';
 import { AchievementsPage } from '@/pages/achievements/AchievementsPage';
 import { ChecklistPage } from '@/pages/checklist/ChecklistPage';
 import { DayPage } from '@/pages/day/DayPage';
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
       { path: 'obedience/history', element: <ExercisesHistory /> },
       { path: 'achievements', element: <AchievementsPage /> },
       { path: 'profile', element: <ProfilePage /> },
+      { path: 'profile/access', element: <AccessPage /> },
       { path: 'reminders', element: <RemindersPage /> },
       { path: 'goals', element: <GoalsPage /> },
       { path: 'checklist', element: <ChecklistPage /> },

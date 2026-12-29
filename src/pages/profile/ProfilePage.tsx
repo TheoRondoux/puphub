@@ -2,6 +2,7 @@ import { PageHeader, PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
 import { DeletePuppy } from '@/pages/profile/components/DeletePuppy';
 import { ProfileSection } from '@/pages/profile/components/ProfileSection';
+import { Sharing } from '@/pages/profile/components/Sharing';
 import { CommandGoals } from '@/shared/components/sections/CommandGoals';
 import { RemindersSection } from '@/shared/components/sections/RemindersSection';
 import { SolitudeGoals } from '@/shared/components/sections/SolitudeGoals';
@@ -18,6 +19,7 @@ const links = [
 /** Phones show the profile alone; large screens gather the whole configuration. */
 export function ProfilePage() {
   const puppy = usePuppy();
+  const isOwner = puppy.role === 'OWNER';
   const header = {
     title: (
       <>
@@ -31,12 +33,13 @@ export function ProfilePage() {
     return (
       <PageLayout {...header}>
         <ProfileSection />
-        <div className="mt-8 flex flex-col gap-3">
+        <Sharing />
+        <div className="mt-7 flex flex-col gap-3">
           {links.map(({ to, label }) => (
             <ButtonLink key={to} to={to} variant="outline">{label}</ButtonLink>
           ))}
         </div>
-        <DeletePuppy />
+        {isOwner && <DeletePuppy />}
       </PageLayout>
     );
   }
@@ -47,7 +50,8 @@ export function ProfilePage() {
         <>
           <PageHeader {...header} />
           <ProfileSection />
-          <DeletePuppy />
+          <Sharing />
+          {isOwner && <DeletePuppy />}
         </>
       }
       right={
