@@ -1,61 +1,14 @@
-import { IconLock, IconTrophy } from '@tabler/icons-react';
 import { useAchievements } from '@/api/achievement/queries';
-import type { Achievement, AchievementCategory } from '@/api/achievement/types';
 import { PageHeader, PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
-import { Stamp } from '@/pages/achievements/components/Stamp';
-import { getAchievementKey } from '@/shared/achievements';
 import { ButtonLink } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError, SubtitleBone } from '@/shared/components/ui/Feedback';
 import { Meter } from '@/shared/components/ui/Meter';
 import { useIsDesktop } from '@/shared/lib/useMediaQuery';
 import { usePuppy } from '@/shared/puppy/puppyContext';
-
-function Category({ title, value, achievements }: { title: string; value: AchievementCategory; achievements: Achievement[] }) {
-  const shown = achievements.filter((achievement) => achievement.category === value);
-  return (
-    <section aria-label={title}>
-      <h2 className="heading">{title}</h2>
-      {shown.length === 0 && <p className="hint">Aucun tampon ici pour le moment.</p>}
-      <ul className="stamps">
-        {shown.map((achievement) => (
-          <Stamp key={getAchievementKey(achievement)} achievement={achievement} />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** The trophy earned once every other stamp is. */
-function FinalTrophy({ achievements }: { achievements: Achievement[] }) {
-  const others = achievements.filter((achievement) => achievement.category !== 'FINAL');
-  const won = others.filter((achievement) => achievement.status === 'UNLOCKED').length;
-  const isWon = achievements.some((item) => item.category === 'FINAL' && item.status === 'UNLOCKED');
-
-  return (
-    <section aria-label="Trophée final" className="hero">
-      <span className="hero-seal">
-        <IconTrophy size={52} aria-hidden />
-        {!isWon && (
-          <span className="absolute -right-1.5 -bottom-0.5 grid size-9 place-items-center rounded-full border-2 border-cream bg-ink text-cream">
-            <IconLock size={18} aria-hidden />
-          </span>
-        )}
-      </span>
-      <span className="mt-4 text-sm font-bold">Le trophée final</span>
-      <span className="text-[32px] leading-tight font-extrabold">Chiot parfait</span>
-      <span className="mt-1.5 text-sm">
-        {isWon ? 'Débloqué, bravo à vous deux !' : `Encore ${others.length - won} tampons pour le débloquer`}
-      </span>
-      <span className="hero-steps" role="img" aria-label={`${won} tampons sur ${others.length}`}>
-        {others.map((achievement, index) => (
-          <i key={getAchievementKey(achievement)} className={index < won ? 'on' : ''} />
-        ))}
-      </span>
-    </section>
-  );
-}
+import { Category } from '@/pages/achievements/components/Category';
+import { FinalTrophy } from '@/pages/achievements/components/FinalTrophy';
 
 export function AchievementsPage() {
   const puppy = usePuppy();

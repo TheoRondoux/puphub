@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import type { Dashboard } from '@/api/dashboard/types';
 import { SplitLayout } from '@/layouts/SplitLayout';
-import { BlankNotebook, HomeHeader, isBlank, TodayThread } from '@/pages/home/components/HomeContent';
+import { BlankNotebook } from '@/pages/home/components/BlankNotebook';
+import { HomeHeader } from '@/pages/home/components/HomeHeader';
+import { TodayThread } from '@/pages/home/components/TodayThread';
+import { isBlank } from '@/pages/home/isBlank';
 import { EditRecordDialog, type Edited } from '@/shared/components/sections/EditDialogs';
 import { QuickActionBar } from '@/shared/components/sections/QuickActionBar';
 import { LogLine } from '@/shared/components/ui/LogLine';

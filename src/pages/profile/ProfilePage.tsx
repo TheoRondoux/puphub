@@ -1,6 +1,7 @@
 import { PageHeader, PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
-import { DeletePuppy, ProfileSection } from '@/pages/profile/components/ProfileSection';
+import { DeletePuppy } from '@/pages/profile/components/DeletePuppy';
+import { ProfileSection } from '@/pages/profile/components/ProfileSection';
 import { CommandGoals } from '@/shared/components/sections/CommandGoals';
 import { RemindersSection } from '@/shared/components/sections/RemindersSection';
 import { SolitudeGoals } from '@/shared/components/sections/SolitudeGoals';

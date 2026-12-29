@@ -1,4 +1,3 @@
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import { PageHeader, PageLayout } from '@/layouts/PageLayout';
 import { SplitLayout } from '@/layouts/SplitLayout';
@@ -8,6 +7,7 @@ import { LogLine } from '@/shared/components/ui/LogLine';
 import { formatDayOfMonth, formatLongDate, getDatePart, getTimePart, toIsoDate } from '@/shared/lib/format';
 import { useIsDesktop } from '@/shared/lib/useMediaQuery';
 import { usePuppy } from '@/shared/puppy/puppyContext';
+import { Calendar } from '@/pages/history/components/Calendar';
 
 export interface HistoryEntry {
   id: number;
@@ -40,65 +40,12 @@ interface HistoryViewProps {
 
 const ALL = 'Tout';
 const DAYS_SHOWN = 4;
-const pad = (value: number) => String(value).padStart(2, '0');
 
 function formatDayTitle(date: string) {
   const now = new Date();
   if (date === toIsoDate(now)) return "Aujourd'hui";
   if (date === toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'Hier';
   return formatLongDate(date);
-}
-
-interface CalendarProps {
-  entries: HistoryEntry[];
-  month: Date;
-  selected: string;
-  mark: HistoryViewProps['mark'];
-  onMonth: (month: Date) => void;
-  onDay: (date: string) => void;
-}
-
-function Calendar({ entries, month, selected, mark, onMonth, onDay }: CalendarProps) {
-  const year = month.getFullYear();
-  const index = month.getMonth();
-  const today = toIsoDate(new Date());
-  const days = new Date(year, index + 1, 0).getDate();
-  // Weeks start on Monday.
-  const offset = (month.getDay() + 6) % 7;
-  const name = month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-
-  return (
-    <section aria-label="Calendrier">
-      <div className="month">
-        <button type="button" aria-label="Mois précédent" className="icon-button" onClick={() => onMonth(new Date(year, index - 1, 1))}>
-          <IconChevronLeft aria-hidden />
-        </button>
-        <span aria-live="polite" className="capitalize">{name}</span>
-        <button type="button" aria-label="Mois suivant" className="icon-button disabled:opacity-30"
-          disabled={toIsoDate(new Date(year, index + 1, 1)) > today} onClick={() => onMonth(new Date(year, index + 1, 1))}>
-          <IconChevronRight aria-hidden />
-        </button>
-      </div>
-      <div className="calendar">
-        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, position) => (
-          <span key={position} aria-hidden>{day}</span>
-        ))}
-        {Array.from({ length: offset }, (_, position) => (
-          <i key={position} />
-        ))}
-        {Array.from({ length: days }, (_, position) => {
-          const date = `${year}-${pad(index + 1)}-${pad(position + 1)}`;
-          return (
-            <button key={date} type="button" aria-label={formatLongDate(date)} aria-pressed={date === selected}
-              disabled={date > today} onClick={() => onDay(date)}>
-              {position + 1}
-              <small>{mark(entries.filter((entry) => getDatePart(entry.at) === date))}</small>
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
 }
 
 /** Everything recorded of one kind, day after day, with a calendar to jump back. */
