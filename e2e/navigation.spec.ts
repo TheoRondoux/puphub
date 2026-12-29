@@ -1,20 +1,28 @@
 import { expect, mockApi, test } from './fixtures';
 
-const pages = [
-  { link: 'Besoins', heading: 'Suivi des besoins' },
-  { link: 'Balades', heading: 'Balades' },
-  { link: 'Exercices', heading: 'Exercices' },
-  { link: 'Succès', heading: 'Succès' },
+const phonePages = [
+  { link: 'Suivi', heading: 'Les besoins' },
+  { link: 'Dressage', heading: 'Le dressage' },
+  { link: 'Tampons', heading: /Les tampons de Milo/ },
+  { link: 'Carnet', heading: /Le carnet de Milo/ },
+];
+const desktopPages = [
+  { link: 'Ma journée', heading: 'Ma journée' },
+  { link: 'Besoins', heading: 'Tous les besoins' },
+  { link: 'Balades', heading: 'Toutes les balades' },
+  { link: 'Exercices', heading: 'Tous les exercices' },
+  { link: 'Objectifs', heading: 'Les objectifs' },
+  { link: 'Tampons', heading: /Les tampons de Milo/ },
 ];
 
-test('reaches the main pages without script errors', async ({ page }) => {
+test('reaches the main pages without script errors', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await mockApi(page);
   await page.goto('/');
 
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
-  for (const { link, heading } of pages) {
+  for (const { link, heading } of isMobile ? phonePages : desktopPages) {
     await navigation.getByRole('link', { name: link }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }
@@ -25,11 +33,46 @@ test('reaches reminders from home and goals from the profile on phones', async (
   test.skip(!isMobile, 'Large screens show them next to the profile');
   await mockApi(page);
   for (const { from, link, heading } of [
-    { from: '/', link: 'Rappels', heading: 'Rappels' },
-    { from: '/profile', link: 'Objectifs', heading: 'Exercices et succès' },
+    { from: '/', link: 'Rappels', heading: 'Les rappels' },
+    { from: '/profile', link: 'Objectifs', heading: 'Les objectifs' },
   ]) {
     await page.goto(from);
     await page.getByRole('link', { name: link, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }
+});
+
+test('starts each page from its top on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only phones go back to the top');
+  await mockApi(page);
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/');
+  await expect(page.getByText('Une page toute blanche')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Suivi' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Les besoins' })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('reads any page again when it is pulled down on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Large screens have no pull to refresh');
+  let reads = 0;
+  await mockApi(page, {
+    'GET checklist': () => {
+      reads += 1;
+      return [];
+    },
+  });
+  await page.goto('/checklist');
+  await expect(page.getByText('Une page toute blanche')).toBeVisible();
+  const before = reads;
+
+  await page.getByRole('heading', { level: 1 }).evaluate((target) => {
+    const at = (clientY: number) => [new Touch({ identifier: 1, target, clientX: 100, clientY })];
+    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: at(100), changedTouches: at(100) }));
+    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: at(300) }));
+  });
+  await expect.poll(() => reads).toBeGreaterThan(before);
 });

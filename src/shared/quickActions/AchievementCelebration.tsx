@@ -1,10 +1,10 @@
-import { IconTrophy } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useAcknowledgeAchievement } from '@/api/achievement/queries';
 import { useDashboard } from '@/api/dashboard/queries';
-import { getAchievementKey, getAchievementTitle } from '@/shared/achievements';
-import { Button, ButtonLink } from '@/shared/components/ui/Button';
+import { getAchievementKey } from '@/shared/achievements';
 import { Modal } from '@/shared/components/ui/Modal';
+import { PerfectPuppy } from '@/shared/quickActions/PerfectPuppy';
+import { SingleStamp } from '@/shared/quickActions/SingleStamp';
 
 /** Shows, one at a time, the achievements the back end reports as not acknowledged yet. */
 export function AchievementCelebration() {
@@ -15,30 +15,15 @@ export function AchievementCelebration() {
   if (!achievement) return null;
 
   const key = getAchievementKey(achievement);
+  const isFinal = achievement.code === 'PERFECT_PUPPY';
   const dismiss = () => {
     setDismissed((keys) => [...keys, key]);
     acknowledge.mutate(achievement);
   };
 
   return (
-    <Modal key={key} title="Succès débloqué !" onClose={dismiss}>
-      {(close) => (
-        <>
-          <div className="flex flex-col items-center gap-2.5 text-center">
-            <div className="bg-caramel grid size-24 place-items-center rounded-full border-2 border-caramel text-ink">
-              <IconTrophy size={44} aria-hidden />
-            </div>
-            <p className="text-2xl font-extrabold">{getAchievementTitle(achievement)}</p>
-            <p>Bravo, un nouveau palier est franchi.</p>
-          </div>
-          <ButtonLink to="/achievements" onClick={() => close()}>
-            Voir mes succès
-          </ButtonLink>
-          <Button variant="secondary" onClick={() => close()}>
-            Plus tard
-          </Button>
-        </>
-      )}
+    <Modal key={key} title={isFinal ? 'Chiot parfait' : 'Tampon débloqué !'} onClose={dismiss}>
+      {(close) => (isFinal ? <PerfectPuppy close={close} /> : <SingleStamp achievement={achievement} close={close} />)}
     </Modal>
   );
 }

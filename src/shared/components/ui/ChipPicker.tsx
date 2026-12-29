@@ -7,15 +7,9 @@ interface ChipPickerProps {
 
 export function ChipPicker({ label, options, value, onChange }: ChipPickerProps) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="chips">
       {options.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={option === value}
-          onClick={() => onChange(option)}
-          className="min-h-11 rounded-full border border-caramel bg-milk px-4 font-bold aria-pressed:border-caramel aria-pressed:bg-caramel"
-        >
+        <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)} className="chip">
           {option}
         </button>
       ))}

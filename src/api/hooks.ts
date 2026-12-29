@@ -17,7 +17,7 @@ export function usePuppyQuery<TResult>(key: unknown[], path: string, normalize?:
 }
 
 /** A mutation after which everything on screen is read again: one record changes several views. */
-export function useApiMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
+export function useApiMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>, success?: string) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries() });
+  return useMutation({ mutationFn, meta: { success }, onSuccess: () => queryClient.invalidateQueries() });
 }

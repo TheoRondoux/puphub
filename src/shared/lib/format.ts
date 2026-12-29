@@ -17,6 +17,9 @@ export const formatDayMonth = (isoDate: string) =>
 
 export const formatDate = (isoDate: string) => parseIsoDate(isoDate).toLocaleDateString('fr-FR');
 
+export const formatDayOfMonth = (isoDate: string) =>
+  parseIsoDate(isoDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
 export function formatLongDate(isoDate: string) {
   const text = parseIsoDate(isoDate).toLocaleDateString('fr-FR', {
     weekday: 'long',

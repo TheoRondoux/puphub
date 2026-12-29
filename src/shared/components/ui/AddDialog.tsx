@@ -6,6 +6,8 @@ import { Modal, type CloseModal } from './Modal';
 
 interface AddDialogProps {
   buttonLabel: string;
+  /** Accessible name of the button, when its text is too short on its own. */
+  ariaLabel?: string;
   title: string;
   inputLabel: string;
   inputType?: 'text' | 'time' | 'number';
@@ -13,7 +15,7 @@ interface AddDialogProps {
 }
 
 /** "Add" chip that opens a one-field form in a dialog. */
-export function AddDialog({ buttonLabel, title, inputLabel, inputType = 'text', onAdd }: AddDialogProps) {
+export function AddDialog({ buttonLabel, ariaLabel, title, inputLabel, inputType = 'text', onAdd }: AddDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>, close: CloseModal) {
@@ -25,11 +27,11 @@ export function AddDialog({ buttonLabel, title, inputLabel, inputType = 'text', 
 
   return (
     <>
-      <AddButton onClick={() => setIsOpen(true)}>{buttonLabel}</AddButton>
+      <AddButton label={ariaLabel} onClick={() => setIsOpen(true)}>{buttonLabel}</AddButton>
       {isOpen && (
         <Modal title={title} onClose={() => setIsOpen(false)}>
           {(close) => (
-            <form onSubmit={(event) => handleSubmit(event, close)} className="flex flex-col gap-3">
+            <form onSubmit={(event) => handleSubmit(event, close)} className="flex flex-col gap-4">
               <Field label={inputLabel}>
                 <input
                   name="value"

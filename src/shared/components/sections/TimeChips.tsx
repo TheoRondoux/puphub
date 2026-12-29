@@ -23,14 +23,14 @@ export function TimeChips({ label, article, noun, times, max, onChange }: TimeCh
   const others = times.filter((time) => time !== edited);
 
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="chips">
       {times.map((time) => (
         <button
           key={time}
           type="button"
           aria-label={`Modifier ${article} ${noun} de ${time}`}
           onClick={() => setEdited(time)}
-          className="rounded-full bg-sand px-3 py-1.5 text-sm font-bold"
+          className="chip"
         >
           {time}
         </button>
@@ -38,6 +38,7 @@ export function TimeChips({ label, article, noun, times, max, onChange }: TimeCh
       {times.length < max && (
         <AddDialog
           buttonLabel="Ajouter"
+          ariaLabel={`Ajouter une heure de ${noun}`}
           title={`Nouvelle heure de ${noun}`}
           inputLabel={`Heure de ${noun}`}
           inputType="time"

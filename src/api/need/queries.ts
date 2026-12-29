@@ -9,12 +9,12 @@ export const useNeeds = (from: string, to: string) =>
 
 export function useCreateNeed() {
   const puppyId = usePuppyId();
-  return useApiMutation((need: NewNeed) => api.post<Need>(`${puppyPath(puppyId)}/needs`, need));
+  return useApiMutation((need: NewNeed) => api.post<Need>(`${puppyPath(puppyId)}/needs`, need), 'Besoin enregistré.');
 }
 
 export function useUpdateNeed() {
   const puppyId = usePuppyId();
-  return useApiMutation(({ id, ...need }: Need) => api.put<Need>(`${puppyPath(puppyId)}/needs/${id}`, need));
+  return useApiMutation(({ id, ...need }: Need) => api.put<Need>(`${puppyPath(puppyId)}/needs/${id}`, need), 'Besoin enregistré.');
 }
 
 export function useDeleteNeed() {

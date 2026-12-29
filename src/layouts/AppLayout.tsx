@@ -1,21 +1,33 @@
-import { Outlet } from 'react-router';
+import { useLayoutEffect } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { PullToRefresh } from '@/shared/components/sections/PullToRefresh';
 import { useIsDesktop } from '@/shared/lib/useMediaQuery';
 import { QuickActionProvider } from '@/shared/quickActions/QuickActionProvider';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
 
-/** Application shell: sidebar on large screens, bottom navigation on phones. */
+/** Application shell: table of contents on large screens, bottom navigation on phones. */
 export function AppLayout() {
   const isDesktop = useIsDesktop();
+  const { pathname } = useLocation();
+
+  // On phones a new page is read from its top, not from where the previous one was left.
+  useLayoutEffect(() => {
+    if (!isDesktop) window.scrollTo(0, 0);
+  }, [pathname, isDesktop]);
+
   return (
     <QuickActionProvider>
       <div className="flex min-h-dvh">
         {isDesktop && <Sidebar />}
-        <main className="min-w-0 flex-1 px-5 pt-8 pb-28 lg:px-[5%] lg:pb-8">
-          {/* Same centred width for every page; the side margins grow with the window. */}
-          <div className="mx-auto max-w-7xl">
+        <main className="flex min-w-0 flex-1 flex-col px-[26px] pt-6 pb-32 lg:p-0">
+          {isDesktop ? (
             <Outlet />
-          </div>
+          ) : (
+            <PullToRefresh>
+              <Outlet />
+            </PullToRefresh>
+          )}
         </main>
         {!isDesktop && <BottomNav />}
       </div>

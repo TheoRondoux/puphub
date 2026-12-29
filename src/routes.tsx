@@ -4,6 +4,9 @@ import { AchievementsPage } from '@/pages/achievements/AchievementsPage';
 import { ChecklistPage } from '@/pages/checklist/ChecklistPage';
 import { DayPage } from '@/pages/day/DayPage';
 import { GoalsPage } from '@/pages/goals/GoalsPage';
+import { ExercisesHistory } from '@/pages/history/ExercisesHistory';
+import { NeedsHistory } from '@/pages/history/NeedsHistory';
+import { WalksHistory } from '@/pages/history/WalksHistory';
 import { HomePage } from '@/pages/home/HomePage';
 import { NeedsPage } from '@/pages/needs/NeedsPage';
 import { ObediencePage } from '@/pages/obedience/ObediencePage';
@@ -24,8 +27,11 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'day', element: <DayPage /> },
       { path: 'needs', element: <NeedsPage /> },
+      { path: 'needs/history', element: <NeedsHistory /> },
       { path: 'walks', element: <WalksPage /> },
+      { path: 'walks/history', element: <WalksHistory /> },
       { path: 'obedience', element: <ObediencePage /> },
+      { path: 'obedience/history', element: <ExercisesHistory /> },
       { path: 'achievements', element: <AchievementsPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: 'reminders', element: <RemindersPage /> },

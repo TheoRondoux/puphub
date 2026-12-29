@@ -1,36 +1,39 @@
-import { NavLink } from 'react-router';
+import { IconChevronDown } from '@tabler/icons-react';
 import logo from '@/assets/logo.png';
-import { formatDate } from '@/shared/lib/format';
 import { usePuppy } from '@/shared/puppy/puppyContext';
-import { sidebarLinks } from './navigation';
+import { sidebarGroups, sidebarLinks } from './navigation';
+import { SidebarLink } from '@/layouts/SidebarLink';
 
+/** The table of contents of the notebook. */
 export function Sidebar() {
   const puppy = usePuppy();
   return (
-    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-7 overflow-y-auto bg-night px-5 py-7 text-cream">
-      <img src={logo} alt="PupHub" className="w-48" />
+    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col gap-1.5 overflow-y-auto bg-cream [background-image:var(--wave-down)] bg-right bg-repeat-y px-[18px] py-6">
+      <img src={logo} alt="PupHub" className="mb-5 h-9 self-start" />
       <nav aria-label="Navigation principale" className="flex flex-col gap-1.5">
-        {sidebarLinks.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3.5 py-3 ${
-                isActive ? 'bg-caramel font-bold text-ink' : 'font-semibold text-caramel hover:bg-ink'
-              }`
-            }
-          >
-            <Icon size={20} aria-hidden className="shrink-0" />
-            {label}
-          </NavLink>
+        {sidebarGroups.map((group) => (
+          <details key={group.label} open className="group">
+            <summary className="flex min-h-11 list-none items-center justify-between px-[18px] text-[17px] font-extrabold [&::-webkit-details-marker]:hidden">
+              {group.label}
+              <IconChevronDown size={18} aria-hidden className="group-open:rotate-180" />
+            </summary>
+            {group.links.map((link) => (
+              <SidebarLink key={link.to} {...link} nested />
+            ))}
+          </details>
+        ))}
+        {sidebarLinks.map((link) => (
+          <SidebarLink key={link.to} {...link} />
         ))}
       </nav>
-      <div className="mt-auto rounded-2xl bg-ink p-3.5 text-sm">
-        <div className="font-bold text-caramel">{puppy.name}</div>
-        <div className="opacity-85">
-          {puppy.age.months} mois{puppy.birthDate && ` · né le ${formatDate(puppy.birthDate)}`}
-        </div>
+      <div className="mt-auto flex items-center gap-3 pt-4">
+        <span aria-hidden className="grid h-[46px] w-12 flex-none -rotate-6 place-items-center rounded-(--hand) border-2 border-ochre text-[22px] font-extrabold text-ochre">
+          {puppy.name.charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0 leading-tight">
+          <b className="block truncate text-lg">{puppy.name}</b>
+          <span className="text-xs">{puppy.age.months} mois</span>
+        </span>
       </div>
     </aside>
   );

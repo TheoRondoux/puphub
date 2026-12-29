@@ -39,8 +39,8 @@ export function getAchievementIcon({ code, commandName }: Achievement): Icon {
 }
 
 export function describeAchievement({ code, status, progressPercent, unlockedOn, requiredMinutes }: Achievement) {
-  if (status === 'UNLOCKED') return unlockedOn ? `Débloqué le ${formatShortDate(unlockedOn)}` : 'Débloqué';
-  if (status === 'IN_PROGRESS') return `En cours · ${progressPercent} %`;
-  if (status === 'LOCKED' && requiredMinutes !== null) return `Après Seul ${formatDuration(requiredMinutes)}`;
-  return code === 'PERFECT_PUPPY' ? 'Débloquer tous les autres succès' : 'Pas encore commencé';
+  if (status === 'UNLOCKED') return unlockedOn ? formatShortDate(unlockedOn) : 'Débloqué';
+  if (status === 'IN_PROGRESS') return `${progressPercent} %`;
+  if (status === 'LOCKED' && requiredMinutes !== null) return `après ${formatDuration(requiredMinutes)}`;
+  return code === 'PERFECT_PUPPY' ? 'Débloquer tous les autres succès' : 'à commencer';
 }

@@ -25,7 +25,7 @@ export function EditDialog({ title, fields, onSave, onDelete, onClose }: EditDia
             onSave(Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>);
             close();
           }}
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
         >
           {fields.map(({ label, ...input }, index) => (
             <Field key={input.name} label={label}>
@@ -35,7 +35,7 @@ export function EditDialog({ title, fields, onSave, onDelete, onClose }: EditDia
           <Button type="submit">Enregistrer</Button>
           {onDelete && (
             <Button
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 onDelete();
                 close();

@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import type { Puppy } from '@/api/puppy/types';
+import { Button } from '@/shared/components/ui/Button';
+import { PuppyContext } from '@/shared/puppy/puppyContext';
+import { Welcome } from '@/pages/onboarding/components/Welcome';
+import { Frame } from '@/pages/onboarding/components/Frame';
+import { Schedule } from '@/pages/onboarding/components/Schedule';
+import { Learning } from '@/pages/onboarding/components/Learning';
+import { Arrival } from '@/pages/onboarding/components/Arrival';
+import { FirstStep } from '@/pages/onboarding/components/FirstStep';
+import { STEPS } from '@/pages/onboarding/steps';
+
+interface OnboardingProps {
+  /** Absent until the first step is saved. */
+  puppy?: Puppy;
+  onStart: () => void;
+  onDone: () => void;
+}
+
+/** A welcome page, then four steps to open the notebook of a new puppy. */
+export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
+  const [step, setStep] = useState<number | null>(null);
+
+  if (step === null) {
+    return (
+      <Welcome
+        onStart={() => {
+          onStart();
+          setStep(0);
+        }}
+      />
+    );
+  }
+
+  const isLast = step === STEPS.length - 1;
+  return (
+    <Frame step={step}>
+      {step === 0 || !puppy ? (
+        <FirstStep puppy={puppy} onSaved={() => setStep(1)} />
+      ) : (
+        <PuppyContext value={puppy}>
+          {step === 1 && <Schedule />}
+          {step === 2 && <Learning />}
+          {step === 3 && <Arrival />}
+          <div className="mt-8 flex flex-col gap-3">
+            <Button onClick={() => (isLast ? onDone() : setStep(step + 1))}>{isLast ? 'Ouvrir le carnet' : 'Continuer'}</Button>
+            <Button variant="outline" onClick={() => setStep(step - 1)}>Retour</Button>
+          </div>
+        </PuppyContext>
+      )}
+    </Frame>
+  );
+}

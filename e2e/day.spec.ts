@@ -14,7 +14,7 @@ const lunch: DayStep = {
   note: null,
 };
 
-test('edits, adds and removes steps of the day', async ({ page }) => {
+test('edits, adds and removes steps of the day', async ({ page, isMobile }) => {
   let steps = [lunch];
   await mockApi(page, {
     'GET days/2026-12-27': () => ({
@@ -32,16 +32,19 @@ test('edits, adds and removes steps of the day', async ({ page }) => {
   });
   await page.goto('/day');
   await expect(page.getByText('0 étapes faites sur 1')).toBeVisible();
+  // Large screens keep the next step open next to the list, phones open it in a dialog.
+  const editor = page.getByRole(isMobile ? 'dialog' : 'region', { name: isMobile ? 'Repas du midi' : 'Étape choisie' });
 
   await page.getByRole('button', { name: '12:00 Repas du midi, À faire' }).click();
-  await page.getByRole('button', { name: 'Faite', exact: true }).click();
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await editor.getByRole('button', { name: 'Faite', exact: true }).click();
+  await editor.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('1 étapes faites sur 1')).toBeVisible();
 
   await page.getByRole('button', { name: 'Ajouter une étape' }).click();
-  await page.getByLabel('Titre').fill('Brossage');
-  await page.getByLabel('Heure prévue').fill('19:00');
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  const creation = page.getByRole('dialog', { name: 'Nouvelle étape' });
+  await creation.getByLabel('Titre').fill('Brossage');
+  await creation.getByLabel('Heure prévue').fill('19:00');
+  await creation.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('1 étapes faites sur 2')).toBeVisible();
 
   await page.getByRole('button', { name: '19:00 Brossage, À faire' }).click();

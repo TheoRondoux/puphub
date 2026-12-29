@@ -11,3 +11,8 @@ export function useAddSolitudeStep() {
     api.post<SolitudeStep>(`${puppyPath(puppyId)}/solitude-steps`, { minutes }),
   );
 }
+
+export function useDeleteSolitudeStep() {
+  const puppyId = usePuppyId();
+  return useApiMutation((id: number) => api.delete(`${puppyPath(puppyId)}/solitude-steps/${id}`));
+}

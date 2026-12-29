@@ -1,4 +1,3 @@
-import { IconCheck } from '@tabler/icons-react';
 import { useState, type FormEvent } from 'react';
 import { useCommands } from '@/api/command/queries';
 import { useCreateExercise, useDeleteExercise, useUpdateExercise } from '@/api/exercise/queries';
@@ -58,7 +57,7 @@ export function ExerciseForm({ initialCommand, exercise, onSaved }: ExerciseForm
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <ChipPicker
         label="Commande travaillée"
         options={[...names, ALONE]}
@@ -70,7 +69,7 @@ export function ExerciseForm({ initialCommand, exercise, onSaved }: ExerciseForm
         value={outcome}
         onChange={setOutcome}
         options={[
-          { value: 'success', label: <><IconCheck size={18} aria-hidden />Réussi</> },
+          { value: 'success', label: 'Réussi' },
           { value: 'failure', label: 'Raté' },
         ]}
       />
@@ -86,7 +85,7 @@ export function ExerciseForm({ initialCommand, exercise, onSaved }: ExerciseForm
       {/* The command id is needed, so wait for the list. */}
       <Button type="submit" disabled={isPending || !data}>{exercise ? 'Enregistrer' : 'Valider'}</Button>
       {exercise && (
-        <Button variant="secondary" disabled={isPending} onClick={() => deleteExercise.mutate(exercise.id, { onSuccess: () => onSaved?.() })}>
+        <Button variant="outline" disabled={isPending} onClick={() => deleteExercise.mutate(exercise.id, { onSuccess: () => onSaved?.() })}>
           Supprimer
         </Button>
       )}

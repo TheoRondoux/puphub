@@ -9,15 +9,9 @@ interface SegmentedProps<T extends string> {
 
 export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-2xl bg-sand p-1">
+    <div role="group" aria-label={label} className="tabs">
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-          className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl font-extrabold aria-pressed:bg-caramel"
-        >
+        <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)} className="tab">
           {option.label}
         </button>
       ))}

@@ -1,51 +1,76 @@
-import type { DayStep } from '@/api/day/types';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useDay } from '@/api/day/queries';
-import { PageLayout } from '@/layouts/PageLayout';
-import { DayStepForm } from '@/pages/day/components/DayStepForm';
-import { StepList } from '@/pages/day/components/StepList';
-import { getStepTitle } from '@/shared/dayStep';
-import { AddButton } from '@/shared/components/ui/AddButton';
-import { Loading, QueryError } from '@/shared/components/ui/Feedback';
-import { Modal } from '@/shared/components/ui/Modal';
-import { ProgressBar } from '@/shared/components/ui/ProgressBar';
-import { formatLongDate, toIsoDate } from '@/shared/lib/format';
-
-/**
- * The step being edited, 'new' for the creation form, or null when nothing is open.
- * The step itself is kept so its dialog stays on screen while closing after a deletion.
- */
-type Selection = DayStep | 'new' | null;
+import { PageHeader, PageLayout } from '@/layouts/PageLayout';
+import { SplitLayout } from '@/layouts/SplitLayout';
+import { DayStepForm } from '@/shared/components/forms/DayStepForm';
+import { DayThread } from '@/shared/components/sections/DayThread';
+import { StepDialog, type StepSelection } from '@/shared/components/sections/StepDialog';
+import { Button } from '@/shared/components/ui/Button';
+import { Loading, QueryError, SubtitleBone } from '@/shared/components/ui/Feedback';
+import { getNextStep, getStepTitle } from '@/shared/dayStep';
+import { toIsoDate } from '@/shared/lib/format';
+import { useIsDesktop } from '@/shared/lib/useMediaQuery';
 
 export function DayPage() {
   const today = toIsoDate(new Date());
+  const isDesktop = useIsDesktop();
   const { data: day, isError } = useDay(today);
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selection, setSelection] = useState<StepSelection>(null);
 
-  if (isError) return <QueryError />;
-  if (!day) return <Loading />;
-  const { steps, doneCount } = day;
+  if (isError || !day) {
+    return (
+      <PageLayout title="Ma journée" subtitle={!isError && <SubtitleBone />} back={isDesktop ? undefined : { to: '/', label: 'Carnet' }}>
+        <div className="mt-6">{isError ? <QueryError /> : <Loading shape="thread" />}</div>
+      </PageLayout>
+    );
+  }
 
-  const selectedStep = typeof selection === 'object' ? (selection ?? undefined) : undefined;
-  const title = selectedStep ? getStepTitle(selectedStep) : 'Nouvelle étape';
+  // Large screens edit on the right page, where the next step is open by default.
+  const chosenId = typeof selection === 'object' ? selection?.id : undefined;
+  const shown = day.steps.find((step) => step.id === chosenId) ?? getNextStep(day.steps) ?? day.steps[0];
+  const header = { title: 'Ma journée', subtitle: day.steps.length > 0 && `${day.doneCount} étapes faites sur ${day.steps.length}` };
+  const list = (
+    <section aria-label="Étapes" className="flex flex-col gap-4">
+      <DayThread steps={day.steps} selectedId={isDesktop ? shown?.id : undefined} onSelect={setSelection}
+        action={<Button onClick={() => setSelection('new')}>Ajouter une étape</Button>} />
+      {day.steps.length > 0 && (
+        <Button variant="outline" onClick={() => setSelection('new')}>
+          <IconPlus size={16} aria-hidden />
+          Ajouter une étape
+        </Button>
+      )}
+    </section>
+  );
+
+  if (!isDesktop) {
+    return (
+      <PageLayout {...header} back={{ to: '/', label: 'Carnet' }}>
+        {list}
+        <StepDialog selection={selection} date={today} onClose={() => setSelection(null)} />
+      </PageLayout>
+    );
+  }
 
   return (
-    <PageLayout title="Ma journée" subtitle={formatLongDate(today)} width="narrow">
-      <section aria-label="Étapes" className="flex flex-col gap-2">
-        <div className="rounded-2xl bg-night px-4 py-3.5 text-cream">
-          <p className="mb-2 font-extrabold">{doneCount} étapes faites sur {steps.length}</p>
-          <ProgressBar label="Avancement de la journée" value={steps.length ? (doneCount / steps.length) * 100 : 0} />
-        </div>
-        <StepList steps={steps} selectedId={selectedStep?.id} onSelect={setSelection} />
-        <AddButton onClick={() => setSelection('new')}>Ajouter une étape</AddButton>
-      </section>
-      {selection !== null && (
-        <Modal title={title} onClose={() => setSelection(null)}>
-          {(close) => (
-            <DayStepForm key={selectedStep?.id ?? 'new'} step={selectedStep} date={today} onDone={() => close()} />
+    <SplitLayout
+      left={
+        <>
+          <PageHeader {...header} />
+          {list}
+        </>
+      }
+      right={
+        <>
+          {shown && (
+            <section aria-label="Étape choisie">
+              <h2 className="heading">{getStepTitle(shown)}</h2>
+              <DayStepForm key={shown.id} step={shown} date={today} onDone={() => setSelection(null)} />
+            </section>
           )}
-        </Modal>
-      )}
-    </PageLayout>
+          <StepDialog selection={selection === 'new' ? 'new' : null} date={today} onClose={() => setSelection(null)} />
+        </>
+      }
+    />
   );
 }

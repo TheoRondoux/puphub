@@ -15,9 +15,10 @@ interface ProfileFormProps {
   puppy?: Puppy;
   currentPhoto?: string;
   onSaved: () => void;
+  submitLabel?: string;
 }
 
-export function ProfileForm({ puppy, currentPhoto, onSaved }: ProfileFormProps) {
+export function ProfileForm({ puppy, currentPhoto, onSaved, submitLabel = 'Enregistrer' }: ProfileFormProps) {
   const savePuppy = useSavePuppy();
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -55,15 +56,15 @@ export function ProfileForm({ puppy, currentPhoto, onSaved }: ProfileFormProps) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <label className="flex cursor-pointer items-center gap-3.5">
-        <span className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-full bg-caramel">
+        <span className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-(--hand) border-2 border-ochre text-ochre">
           {shownPhoto ? <img src={shownPhoto} alt="" className="size-full object-cover" /> : <IconPaw size={32} aria-hidden />}
         </span>
-        <span className="font-bold text-ink">{shownPhoto ? 'Changer la photo' : 'Ajouter une photo'}</span>
+        <span className="link">{shownPhoto ? 'Changer la photo' : 'Ajouter une photo'}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className="sr-only" />
       </label>
-      {isPhotoTooLarge && <p role="alert" className="font-bold text-ink">La photo dépasse 5 Mo.</p>}
+      {isPhotoTooLarge && <p role="alert" className="snack snack-warning">La photo dépasse 5 Mo.</p>}
       <Field label="Nom du chien">
         <input name="name" required maxLength={60} defaultValue={puppy?.name} className="field" />
       </Field>
@@ -80,7 +81,7 @@ export function ProfileForm({ puppy, currentPhoto, onSaved }: ProfileFormProps) 
         <input name="arrivalDate" type="date" required={!birthDate} defaultValue={puppy?.arrivalDate ?? ''} className="field" />
       </Field>
       <MutationError visible={savePuppy.isError} />
-      <Button type="submit" disabled={savePuppy.isPending}>Enregistrer</Button>
+      <Button type="submit" disabled={savePuppy.isPending}>{submitLabel}</Button>
     </form>
   );
 }

@@ -1,29 +1,41 @@
 import {
+  IconBell,
   IconCalendarEvent,
   IconCheck,
   IconDogBowl,
   IconDroplet,
   IconHome,
+  IconNotes,
   IconPaw,
-  IconTrophy,
+  IconRubberStamp,
+  IconTarget,
   IconWalk,
 } from '@tabler/icons-react';
 
-const home = { to: '/', Icon: IconHome };
+const today = { to: '/', label: "Aujourd'hui", Icon: IconHome };
+const day = { to: '/day', label: 'Ma journée', Icon: IconCalendarEvent };
+const reminders = { to: '/reminders', label: 'Rappels', Icon: IconBell };
+const checklist = { to: '/checklist', label: "Avant l'arrivée", Icon: IconCheck };
 const needs = { to: '/needs', label: 'Besoins', Icon: IconDroplet };
 const walks = { to: '/walks', label: 'Balades', Icon: IconWalk };
-const obedience = { to: '/obedience', label: 'Exercices', Icon: IconPaw };
-const achievements = { to: '/achievements', label: 'Succès', Icon: IconTrophy };
+const exercises = { to: '/obedience', label: 'Exercices', Icon: IconPaw };
+const goals = { to: '/goals', label: 'Objectifs', Icon: IconTarget };
 
-export const sidebarLinks = [
-  { ...home, label: 'Tableau de bord' },
-  { to: '/day', label: 'Ma journée', Icon: IconCalendarEvent },
-  needs,
-  walks,
-  obedience,
-  achievements,
-  { to: '/profile', label: 'Profil du chiot', Icon: IconDogBowl },
-  { to: '/checklist', label: "Avant l'arrivée", Icon: IconCheck },
+export const sidebarGroups = [
+  { label: 'Carnet', links: [today, day, reminders, checklist] },
+  { label: 'Suivi', links: [needs, walks] },
+  { label: 'Dressage', links: [exercises, goals] },
 ];
 
-export const bottomLinks = [{ ...home, label: 'Accueil' }, needs, walks, obedience, achievements];
+export const sidebarLinks = [
+  { to: '/achievements', label: 'Tampons', Icon: IconRubberStamp },
+  { to: '/profile', label: 'Profil du chiot', Icon: IconDogBowl },
+];
+
+/** `paths` are the pages that light the tab up. */
+export const bottomLinks = [
+  { to: '/', label: 'Carnet', Icon: IconHome, paths: ['/', '/day'] },
+  { to: '/needs', label: 'Suivi', Icon: IconNotes, paths: ['/needs', '/walks'] },
+  { to: '/obedience', label: 'Dressage', Icon: IconPaw, paths: ['/obedience', '/goals'] },
+  { to: '/achievements', label: 'Tampons', Icon: IconRubberStamp, paths: ['/achievements'] },
+];
