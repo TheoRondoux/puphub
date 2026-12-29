@@ -15,15 +15,16 @@ export function AchievementCelebration() {
   if (!achievement) return null;
 
   const key = getAchievementKey(achievement);
-  const isFinal = achievement.code === 'PERFECT_PUPPY';
   const dismiss = () => {
     setDismissed((keys) => [...keys, key]);
     acknowledge.mutate(achievement);
   };
 
+  if (achievement.code === 'PERFECT_PUPPY') return <PerfectPuppy key={key} onClose={dismiss} />;
+
   return (
-    <Modal key={key} title={isFinal ? 'Chiot parfait' : 'Tampon débloqué !'} onClose={dismiss}>
-      {(close) => (isFinal ? <PerfectPuppy close={close} /> : <SingleStamp achievement={achievement} close={close} />)}
+    <Modal key={key} title="Tampon débloqué !" onClose={dismiss}>
+      {(close) => <SingleStamp achievement={achievement} close={close} />}
     </Modal>
   );
 }
