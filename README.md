@@ -24,16 +24,14 @@
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/captures/accueil.jpg" alt="La journée de Milo sur la page d'accueil"></td>
-    <td width="25%"><img src="docs/captures/besoins.jpg" alt="Les besoins du jour"></td>
-    <td width="25%"><img src="docs/captures/tampons.jpg" alt="La page des tampons et le trophée final à débloquer"></td>
-    <td width="25%"><img src="docs/captures/chiot-parfait.jpg" alt="L'écran du trophée Chiot parfait"></td>
+    <td width="33%"><img src="docs/captures/accueil.jpg" alt="La journée de Milo sur la page d'accueil"></td>
+    <td width="33%"><img src="docs/captures/besoins.jpg" alt="Les besoins du jour"></td>
+    <td width="33%"><img src="docs/captures/tampons.jpg" alt="La page des tampons et le trophée final à débloquer"></td>
   </tr>
   <tr>
     <td align="center"><b>La journée</b></td>
     <td align="center"><b>Les besoins</b></td>
     <td align="center"><b>Les tampons</b></td>
-    <td align="center"><b>Chiot parfait</b></td>
   </tr>
 </table>
 
