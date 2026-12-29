@@ -1,14 +1,15 @@
-import { IconRefresh } from '@tabler/icons-react';
+import { IconPaw } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 
 /** How far the page follows the finger: less than one for one, so the pull feels held back. */
-const RESISTANCE = 0.5;
+const RESISTANCE = 0.6;
 /** Height of the gap from which letting go reads the page again, in pixels. */
-const TRIGGER = 56;
-const MAX_PULL = 96;
-/** An answer that comes back at once would only make the icon flash. */
-const SHORTEST_REFRESH_MS = 600;
+const TRIGGER = 96;
+/** Height of the gap while the page is read, and the most it can be pulled open. */
+const OPEN = 132;
+/** One full beat of the paw, even when the answer comes back at once. */
+const SHORTEST_REFRESH_MS = 1000;
 
 export function PullToRefresh({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -35,7 +36,7 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     // A sideways swipe belongs to what is under the finger, not to the page.
     if (!isDragging && Math.abs(clientX - from.x) > Math.abs(clientY - from.y)) return reset();
     setIsDragging(true);
-    setPull(Math.min(MAX_PULL, Math.max(0, (clientY - from.y) * RESISTANCE)));
+    setPull(Math.min(OPEN, Math.max(0, (clientY - from.y) * RESISTANCE)));
   };
   const end = async (event: TouchEvent) => {
     const from = startRef.current;
@@ -49,8 +50,8 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
     setIsRefreshing(false);
   };
 
-  const height = isRefreshing ? TRIGGER : pull;
-  const isArmed = isRefreshing || pull >= TRIGGER;
+  const height = isRefreshing ? OPEN : pull;
+  const progress = Math.min(1, height / TRIGGER);
 
   return (
     <div
@@ -65,25 +66,33 @@ export function PullToRefresh({ children }: { children: ReactNode }) {
         style={{ height }}
       >
         {height > 0 && (
-          <span
+          <div
             data-testid="pull-indicator"
-            className={`grid size-10 shrink-0 place-items-center rounded-full border shadow-sm transition-colors ${isArmed ? 'border-ochre bg-ochre text-paper' : 'border-rule bg-cream text-ochre'}`}
+            role={isRefreshing ? 'status' : undefined}
+            className="flex shrink-0 flex-col items-center gap-2 text-[13px] font-bold"
             // It grows with the gap, so a short pull never shows it cut off.
-            style={{ opacity: Math.min(1, height / TRIGGER), scale: Math.min(1, height / 40) }}
+            style={{ opacity: progress, scale: progress }}
           >
-            {/* The arrows turn with the finger, then by themselves while the page is read. */}
-            <IconRefresh
-              size={22}
-              aria-hidden
-              className={isRefreshing ? 'motion-safe:animate-spin' : ''}
-              style={isRefreshing ? undefined : { transform: `rotate(${(pull / TRIGGER) * 270}deg)` }}
-            />
-          </span>
+            <span className="relative grid size-16 place-items-center text-ochre">
+              {/* A ring drawn by hand: it turns with the finger, then by itself while the page is read. */}
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                strokeLinecap="round"
+                aria-hidden
+                className={`absolute inset-0 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
+                style={isRefreshing ? undefined : { rotate: `${progress * 270}deg` }}
+              >
+                <path d="M34 5C49 6 60 18 59 33C58 48 46 60 31 59C17 58 5 47 5 32C5 20 12 11 21 7" />
+              </svg>
+              <IconPaw size={28} aria-hidden className={isRefreshing ? 'motion-safe:animate-paw-tap' : ''} />
+            </span>
+            Le carnet se met à jour…
+          </div>
         )}
       </div>
-      <span role="status" className="sr-only">
-        {isRefreshing ? 'Le carnet se met à jour…' : ''}
-      </span>
       {children}
     </div>
   );
