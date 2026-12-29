@@ -421,8 +421,13 @@
   .snack-success { border-color: var(--color-ink); }
   .snack-enter { animation: snack-in 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
   .snack-leave { animation: snack-out 0.35s cubic-bezier(0.22, 0.9, 0.3, 1) both; pointer-events: none; }
-  @keyframes snack-in { from { transform: translateX(calc(100% + 40px)); } }
-  @keyframes snack-out { to { transform: translateX(calc(100% + 40px)); } }
+  /* Messages come from the bottom on phones, from the right on large screens. */
+  .snack-enter, .snack-leave { --snack-away: translateY(calc(100% + 140px)); }
+  @media (min-width: 64rem) {
+    .snack-enter, .snack-leave { --snack-away: translateX(calc(100% + 40px)); }
+  }
+  @keyframes snack-in { from { transform: var(--snack-away); opacity: 0; } }
+  @keyframes snack-out { to { transform: var(--snack-away); opacity: 0; } }
   /* Kept very short rather than removed: the end of the animation is what removes a message. */
   @media (prefers-reduced-motion: reduce) {
     .snack-enter, .snack-leave { animation-duration: 1ms; }
