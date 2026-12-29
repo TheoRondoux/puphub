@@ -43,7 +43,7 @@
   }
   /* The app has its own pull to refresh: keep the browser from reloading the page on the same gesture. */
   @media (max-width: 63.99rem) {
-    html, body { overscroll-behavior-y: contain; }
+    html, body { overscroll-behavior-y: none; }
   }
   button:not(:disabled),
   summary,

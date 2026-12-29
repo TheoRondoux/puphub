@@ -69,10 +69,23 @@ test('reads any page again when it is pulled down on phones', async ({ page, isM
   await expect(page.getByText('Une page toute blanche')).toBeVisible();
   const before = reads;
 
-  await page.getByRole('heading', { level: 1 }).evaluate((target) => {
-    const at = (clientY: number) => [new Touch({ identifier: 1, target, clientX: 100, clientY })];
-    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: at(100), changedTouches: at(100) }));
-    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: at(300) }));
-  });
+  const touch = (type: 'touchstart' | 'touchmove' | 'touchend', clientY: number) =>
+    page.getByRole('heading', { level: 1 }).evaluate(
+      (target, [type, clientY]) => {
+        const at = [new Touch({ identifier: 1, target, clientX: 100, clientY })];
+        const touches = type === 'touchend' ? [] : at;
+        target.dispatchEvent(new TouchEvent(type, { bubbles: true, touches, changedTouches: at }));
+      },
+      [type, clientY] as const,
+    );
+  const indicator = page.getByTestId('pull-indicator');
+
+  // The icon shows while the page is pulled, and nothing is read before the finger lets go.
+  await touch('touchstart', 100);
+  await touch('touchmove', 300);
+  await expect(indicator).toBeVisible();
+  expect(reads).toBe(before);
+  await touch('touchend', 300);
   await expect.poll(() => reads).toBeGreaterThan(before);
+  await expect(indicator).toBeHidden();
 });
