@@ -77,4 +77,7 @@ test('says why a code is refused', async ({ page }) => {
   await page.getByRole('button', { name: 'Rejoindre son carnet' }).click();
 
   await expect(page.getByRole('alert')).toHaveText("Ce code n'existe pas ou a expiré.");
+  // The message goes away with the screen it is about.
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });

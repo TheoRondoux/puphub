@@ -18,9 +18,11 @@ function set(next: Snack[]) {
 
 export const dismissSnack = (id: number) => set(snacks.filter((snack) => snack.id !== id));
 
-/** Shows a message at the bottom of the screen; the same text is never shown twice at once. */
+/** Shows a message at the bottom of the screen; the same text is never shown twice at once. Returns its id. */
 export function showSnack(snack: Omit<Snack, 'id'>) {
-  set([...snacks.filter((other) => other.text !== snack.text), { ...snack, id: nextId++ }].slice(-3));
+  const id = nextId++;
+  set([...snacks.filter((other) => other.text !== snack.text), { ...snack, id }].slice(-3));
+  return id;
 }
 
 export const subscribeSnacks = (listener: () => void) => {

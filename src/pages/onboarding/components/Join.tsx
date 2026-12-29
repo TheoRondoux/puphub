@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/api/client';
 import { useAcceptInvitation } from '@/api/sharing/queries';
 import logoMark from '@/assets/logo-mark.png';
 import { Button } from '@/shared/components/ui/Button';
 import { Field } from '@/shared/components/ui/Field';
+import { dismissSnack, showSnack } from '@/shared/snackbar/store';
 
 function errorText(error: Error) {
   const status = error instanceof ApiError ? error.status : null;
@@ -18,12 +19,20 @@ export function Join({ onBack }: { onBack: () => void }) {
   const queryClient = useQueryClient();
   const accept = useAcceptInvitation();
   const [code, setCode] = useState('');
+  const errorSnack = useRef<number | null>(null);
+  const clearError = () => {
+    if (errorSnack.current !== null) dismissSnack(errorSnack.current);
+  };
+  // An error message stays until closed: it must not follow into the notebook or the welcome page.
+  useEffect(() => clearError, []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    clearError();
     accept.mutate(code, {
-      // The account already has a puppy, created elsewhere since: show it.
       onError: (error) => {
+        errorSnack.current = showSnack({ tone: 'error', text: errorText(error) });
+        // The account already has a puppy, created elsewhere since: show it.
         if (error instanceof ApiError && error.status === 409) queryClient.invalidateQueries({ queryKey: ['puppy'] });
       },
     });
@@ -45,7 +54,6 @@ export function Join({ onBack }: { onBack: () => void }) {
             required maxLength={7} autoComplete="off" autoCapitalize="characters" spellCheck={false}
             value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} />
         </Field>
-        {accept.isError && <p role="alert" className="snack snack-error"><span>{errorText(accept.error)}</span></p>}
         <Button type="submit" className="mt-3.5" disabled={accept.isPending}>Rejoindre son carnet</Button>
         <Button variant="outline" onClick={onBack}>Retour</Button>
       </form>
