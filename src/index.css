@@ -173,6 +173,8 @@
       border-radius: var(--hand);
       color: var(--color-ochre);
       transform: rotate(-3deg);
+      /* Its own layer, as for the trophy card: WebKit can leave the tilted ring on the next page. */
+      will-change: transform;
     }
   }
 
