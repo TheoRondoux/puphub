@@ -11,15 +11,20 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Loading, QueryError, SubtitleBone } from '@/shared/components/ui/Feedback';
 import { LogLine } from '@/shared/components/ui/LogLine';
 import { describeWalk } from '@/shared/lib/entries';
-import { formatDuration } from '@/shared/lib/format';
+import { formatDuration, toIsoDate } from '@/shared/lib/format';
 import { useHistoryRange } from '@/shared/lib/useHistoryRange';
+import { usePuppy } from '@/shared/puppy/puppyContext';
 import { useQuickActions } from '@/shared/quickActions/quickActionContext';
 import { NextOuting } from '@/pages/walks/components/NextOuting';
 
 export function RecentWalks() {
   const range = useHistoryRange();
   const { openAction } = useQuickActions();
-  const { data: walks, isError } = useWalks(range.from, range.to);
+  const { arrivalDate } = usePuppy();
+  const today = toIsoDate(new Date());
+  // Before the arrival, only the walks of today, as for the needs. The history keeps the older ones.
+  const from = arrivalDate && arrivalDate > today ? today : range.from;
+  const { data: walks, isError } = useWalks(from, range.to);
   const { data: dashboard } = useDashboard();
   const [edited, setEdited] = useState<Edited>(null);
   const recent = [...(walks ?? [])].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 2);

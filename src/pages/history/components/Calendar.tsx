@@ -1,5 +1,6 @@
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { formatLongDate, getDatePart, toIsoDate } from '@/shared/lib/format';
+import { useHistoryRange } from '@/shared/lib/useHistoryRange';
 import type { HistoryEntry } from '@/pages/history/HistoryView';
 
 interface CalendarProps {
@@ -17,7 +18,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
 export function Calendar({ entries, month, selected, mark, onMonth, onDay }: CalendarProps) {
   const year = month.getFullYear();
   const index = month.getMonth();
-  const today = toIsoDate(new Date());
+  // Nothing to show before the birth of the puppy, nor after today.
+  const { from: firstDay, to: today } = useHistoryRange();
   const days = new Date(year, index + 1, 0).getDate();
   // Weeks start on Monday.
   const offset = (month.getDay() + 6) % 7;
@@ -26,7 +28,8 @@ export function Calendar({ entries, month, selected, mark, onMonth, onDay }: Cal
   return (
     <section aria-label="Calendrier">
       <div className="month">
-        <button type="button" aria-label="Mois précédent" className="icon-button" onClick={() => onMonth(new Date(year, index - 1, 1))}>
+        <button type="button" aria-label="Mois précédent" className="icon-button disabled:opacity-30"
+          disabled={toIsoDate(new Date(year, index, 0)) < firstDay} onClick={() => onMonth(new Date(year, index - 1, 1))}>
           <IconChevronLeft aria-hidden />
         </button>
         <span aria-live="polite" className="capitalize">{name}</span>
@@ -46,7 +49,7 @@ export function Calendar({ entries, month, selected, mark, onMonth, onDay }: Cal
           const date = `${year}-${pad(index + 1)}-${pad(position + 1)}`;
           return (
             <button key={date} type="button" aria-label={formatLongDate(date)} aria-pressed={date === selected}
-              disabled={date > today} onClick={() => onDay(date)}>
+              disabled={date < firstDay || date > today} onClick={() => onDay(date)}>
               {position + 1}
               <small>{mark(entries.filter((entry) => getDatePart(entry.at) === date))}</small>
             </button>
