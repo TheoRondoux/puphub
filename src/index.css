@@ -101,6 +101,8 @@
     font-weight: 800;
     background: var(--stroke) left bottom / 100% 5px no-repeat;
   }
+  /* The header already leaves room under its subtitle. */
+  header + .heading { margin-top: 0; }
   .day-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
     & small { font-size: 13px; font-weight: 500; }
   }

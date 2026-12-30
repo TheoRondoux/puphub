@@ -1,12 +1,23 @@
 import type { Achievement } from '../src/api/achievement/types';
 import { EMPTY_DASHBOARD, expect, mockApi, test } from './fixtures';
 
+test('shows the steps of the day on a blank notebook', async ({ page }) => {
+  const step = {
+    id: 1, date: '2026-12-27', titleCode: 'DINNER', title: null, category: 'MEAL', status: 'TODO',
+    plannedTime: '19:00', actualTime: null, location: null, note: null,
+  };
+  await mockApi(page, { 'GET days/2026-12-27': { date: '2026-12-27', doneCount: 0, totalCount: 1, steps: [step] } });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /^19:00 / })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Besoin', exact: true })).toBeVisible();
+});
+
 test('records a need from the home page', async ({ page }) => {
   let sent: unknown;
   await mockApi(page, { 'POST needs': (need) => (sent = { ...need, id: 1 }) });
   await page.goto('/');
   // A blank notebook offers to write its first line.
-  await page.getByRole('button', { name: 'Noter le premier besoin' }).click();
+  await page.getByRole('button', { name: 'Besoin', exact: true }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Nouveau besoin' });
   await dialog.getByRole('button', { name: 'Caca' }).click();

@@ -3,10 +3,8 @@ import { Link } from 'react-router';
 import type { Dashboard } from '@/api/dashboard/types';
 import { usePhoto } from '@/api/puppyPhoto/queries';
 import logo from '@/assets/logo.png';
-import { BlankNotebook } from '@/pages/home/components/BlankNotebook';
 import { HomeHeader } from '@/pages/home/components/HomeHeader';
 import { TodayThread } from '@/pages/home/components/TodayThread';
-import { isBlank } from '@/pages/home/isBlank';
 import { QuickActionBar } from '@/shared/components/sections/QuickActionBar';
 import { ButtonLink } from '@/shared/components/ui/Button';
 import { usePuppy } from '@/shared/puppy/puppyContext';
@@ -39,20 +37,14 @@ export function MobileHome({ dashboard }: { dashboard: Dashboard }) {
       <div className="mt-6">
         <HomeHeader dashboard={dashboard} />
       </div>
-      {isBlank(dashboard) ? (
-        <BlankNotebook />
-      ) : (
-        <>
-          <div className="mb-7">
-            <QuickActionBar />
-          </div>
-          <TodayThread />
-          <ButtonLink to="/day" variant="outline" className="mt-4">
-            Voir et modifier toute la journée
-            <IconChevronRight size={18} aria-hidden />
-          </ButtonLink>
-        </>
-      )}
+      <div className="mb-7">
+        <QuickActionBar />
+      </div>
+      <TodayThread />
+      <ButtonLink to="/day" variant="outline" className="mt-4">
+        Voir et modifier toute la journée
+        <IconChevronRight size={18} aria-hidden />
+      </ButtonLink>
     </>
   );
 }
