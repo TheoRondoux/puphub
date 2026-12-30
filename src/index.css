@@ -352,12 +352,13 @@
     padding: 27px 25px 29px;
     border: 2px solid var(--color-ochre);
     border-radius: 41px 31px 45px 29px / 31px 43px 29px 41px;
-    /* The ring stays inside the box: WebKit can leave what is painted around it on the next page. */
     box-shadow: inset 0 0 0 5px var(--color-paper);
     background: var(--color-ochre);
     color: var(--color-cream);
     text-align: center;
     transform: rotate(-0.8deg);
+    /* Its own layer: once scrolled, WebKit can leave the edges of the tilted card on the next page. */
+    will-change: transform;
   }
   .hero-seal {
     position: relative;
