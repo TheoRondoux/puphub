@@ -208,6 +208,7 @@
     &:checked::after { content: '✓'; color: var(--color-ochre); font-size: 22px; font-weight: 800; line-height: 1; }
   }
   .switch {
+    &:disabled { opacity: 0.5; }
     position: relative;
     display: flex;
     align-items: center;

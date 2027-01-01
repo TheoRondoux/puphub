@@ -1,4 +1,4 @@
-import { expect, mockApi, PUPPY, test } from './fixtures';
+import { expect, fakeBrowserPush, mockApi, PUPPY, test } from './fixtures';
 
 const members = [
   { username: 'theo', role: 'OWNER', joinedAt: '2026-10-14T09:00:00' },
@@ -46,6 +46,7 @@ test('gives a guest no way to invite, remove or delete', async ({ page }) => {
 });
 
 test('joins the puppy of someone else with their code', async ({ page }) => {
+  await fakeBrowserPush(page);
   let joined = false;
   let sent: unknown;
   await mockApi(page, {
@@ -64,7 +65,8 @@ test('joins the puppy of someone else with their code', async ({ page }) => {
   await page.getByRole('button', { name: 'Rejoindre son carnet' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Te voilà dans le carnet de Milo' })).toBeVisible();
-  // The notebook then opens by itself.
+  // The notifications are then offered by themselves, before the notebook.
+  await page.getByRole('button', { name: 'Plus tard' }).click();
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
   expect(sent).toEqual({ code: 'K7P-4QD' });
 });
