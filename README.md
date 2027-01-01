@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-B45309" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-B45309" alt="Version 1.1.0">
   <img src="https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=white" alt="React 19.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL%20v3-2B1A08" alt="Licence AGPL v3"></a>
   <img src="https://img.shields.io/badge/auto--h%C3%A9berg%C3%A9-Docker-F5C26B" alt="Auto-hébergé avec Docker">
@@ -69,7 +69,7 @@ Ce dépôt contient le front ; l'API est dans un second dépôt,
 Le code sert une seule fois, pendant 7 jours. Une personne invitée voit tout le carnet et peut y
 noter. Seul le propriétaire invite, retire des personnes et supprime le profil.
 
-### Limites de la 1.0.0
+### Limites de la 1.1.0
 
 - Il faut une connexion : rien n'est saisi hors ligne.
 - Un compte suit un seul chiot.
@@ -140,7 +140,7 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
 
   puphub:
-    image: ghcr.io/theorondoux/puphub:1.0
+    image: ghcr.io/theorondoux/puphub:1.1
     restart: unless-stopped
     depends_on:
       - puphub-back
