@@ -9,6 +9,7 @@ import { Schedule } from '@/pages/onboarding/components/Schedule';
 import { Learning } from '@/pages/onboarding/components/Learning';
 import { Arrival } from '@/pages/onboarding/components/Arrival';
 import { FirstStep } from '@/pages/onboarding/components/FirstStep';
+import { Notifications } from '@/pages/onboarding/components/Notifications';
 import { STEPS } from '@/pages/onboarding/steps';
 
 interface OnboardingProps {
@@ -18,10 +19,13 @@ interface OnboardingProps {
   onDone: () => void;
 }
 
-/** A welcome page, then four steps to open the notebook of a new puppy, or a code to join one. */
+/** A welcome page, then four steps to open the notebook of a new puppy, or a code to join one. Both end on notifications. */
 export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
   const [step, setStep] = useState<number | null>(null);
   const [isJoining, setIsJoining] = useState(false);
+  const [isAskingNotifications, setIsAskingNotifications] = useState(false);
+
+  if (isAskingNotifications) return <Notifications onDone={onDone} />;
 
   if (step === null) {
     if (isJoining) {
@@ -31,7 +35,7 @@ export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
             setIsJoining(false);
             onDone();
           }}
-          onDone={onDone}
+          onDone={() => setIsAskingNotifications(true)}
         />
       );
     }
@@ -61,7 +65,7 @@ export function Onboarding({ puppy, onStart, onDone }: OnboardingProps) {
           {step === 2 && <Learning />}
           {step === 3 && <Arrival />}
           <div className="mt-8 flex flex-col gap-3">
-            <Button onClick={() => (isLast ? onDone() : setStep(step + 1))}>{isLast ? 'Ouvrir le carnet' : 'Continuer'}</Button>
+            <Button onClick={() => (isLast ? setIsAskingNotifications(true) : setStep(step + 1))}>Continuer</Button>
             <Button variant="outline" onClick={() => setStep(step - 1)}>Retour</Button>
           </div>
         </PuppyContext>

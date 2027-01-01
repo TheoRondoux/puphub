@@ -31,13 +31,15 @@ type Answer = object | ((body: any) => object | undefined);
 
 /**
  * Keys are `METHOD path`, the path being relative to the puppy, e.g. `GET needs`.
- * `GET /puppies` and `POST /puppies` are the two calls made without a puppy.
+ * `GET /puppies`, `POST /puppies` and the `/push` routes are called without a puppy.
  */
 export type Answers = Record<string, Answer>;
 
 /** What the API answers for an account whose puppy has nothing recorded yet. */
 const emptyAccount: Answers = {
   'GET /puppies': PUPPY,
+  'GET /push/public-key': { publicKey: 'BA' },
+  'GET /push/preferences': { walkReminderEnabled: true, mealReminderEnabled: true, solitudeReminderEnabled: true },
   'GET dashboard': EMPTY_DASHBOARD,
   'GET needs': [],
   'GET walks': [],
@@ -64,6 +66,41 @@ export async function mockApi(page: Page, answers: Answers = {}) {
     const json = typeof answer === 'function' ? answer(body) : answer;
     return route.fulfill(json === undefined ? { status: 204 } : { json });
   });
+}
+
+export const SUBSCRIPTION = { endpoint: 'https://push.example.com/device', keys: { p256dh: 'key', auth: 'secret' } };
+
+/** Stands in for the push service, which a test browser cannot reach. */
+export async function fakeBrowserPush(page: Page, permission: NotificationPermission = 'default') {
+  await page.addInitScript(
+    ([initialPermission, json]) => {
+      let subscription: object | null = null;
+      const pushManager = {
+        getSubscription: async () => subscription,
+        subscribe: async ({ applicationServerKey }: { applicationServerKey: Uint8Array }) =>
+          (subscription = {
+            endpoint: json.endpoint,
+            options: { applicationServerKey: applicationServerKey.buffer },
+            toJSON: () => json,
+            unsubscribe: async () => !(subscription = null),
+          }),
+      };
+      const notification = {
+        permission: initialPermission,
+        requestPermission: async () => (notification.permission = 'granted'),
+      };
+      Object.defineProperty(window, 'Notification', { value: notification });
+      Object.defineProperty(window, 'PushManager', { value: class {} });
+      Object.defineProperty(navigator, 'serviceWorker', {
+        value: {
+          register: async () => ({ pushManager }),
+          ready: Promise.resolve({ pushManager }),
+          getRegistration: async () => ({ pushManager }),
+        },
+      });
+    },
+    [permission, SUBSCRIPTION] as const,
+  );
 }
 
 /** The clock is frozen so that dates on screen are predictable. */

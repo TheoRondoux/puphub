@@ -1,4 +1,4 @@
-import { EMPTY_DASHBOARD, expect, mockApi, PUPPY, test } from './fixtures';
+import { EMPTY_DASHBOARD, expect, fakeBrowserPush, mockApi, PUPPY, test } from './fixtures';
 
 test('saves the puppy profile', async ({ page }) => {
   let puppy = PUPPY;
@@ -20,10 +20,7 @@ test('configures reminders and goals', async ({ page }) => {
   let reminders = {
     walkTimes: ['08:00'],
     mealTimes: ['07:30'],
-    walkReminderEnabled: true,
     walkReminderMinutesBefore: 10,
-    mealReminderEnabled: true,
-    solitudeReminderEnabled: true,
     solitudeTime: '16:00',
     quietHoursEnabled: false,
     quietStart: '22:00',
@@ -55,10 +52,7 @@ test('edits reminders', async ({ page }) => {
   let reminders = {
     walkTimes: ['08:00', '12:00'],
     mealTimes: ['07:30'],
-    walkReminderEnabled: true,
     walkReminderMinutesBefore: 10,
-    mealReminderEnabled: true,
-    solitudeReminderEnabled: true,
     solitudeTime: '16:00',
     quietHoursEnabled: true,
     quietStart: '22:00',
@@ -124,6 +118,7 @@ test('adds and ticks checklist items', async ({ page }) => {
 
 test('asks for the puppy when the account has none', async ({ page }) => {
   let puppy: typeof PUPPY | null = null;
+  await fakeBrowserPush(page);
   const tracked: { id: number; name: string; recentSuccesses: number; recentAttempts: number }[] = [];
   await mockApi(page, {
     'GET /puppies': () => puppy ?? undefined,
@@ -132,10 +127,7 @@ test('asks for the puppy when the account has none', async ({ page }) => {
     'GET reminder-settings': {
       walkTimes: ['08:00'],
       mealTimes: ['07:30'],
-      walkReminderEnabled: true,
       walkReminderMinutesBefore: 10,
-      mealReminderEnabled: true,
-      solitudeReminderEnabled: true,
       solitudeTime: '16:00',
       quietHoursEnabled: false,
       quietStart: '22:00',
@@ -163,7 +155,8 @@ test('asks for the puppy when the account has none', async ({ page }) => {
   await page.getByRole('button', { name: 'Assis' }).click();
   await expect(page.getByRole('button', { name: 'Assis' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Continuer' }).click();
-  await page.getByRole('button', { name: 'Ouvrir le carnet' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Plus tard' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: /Nala/ })).toBeVisible();
 });

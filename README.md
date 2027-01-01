@@ -58,6 +58,7 @@ Ce dépôt contient le front ; l'API est dans un second dépôt,
 | 🏅 | **Tampons** | Un tampon par objectif atteint, puis le trophée « Chiot parfait » |
 | ✅ | **Avant l'arrivée** | La liste du matériel et des préparatifs |
 | 🐶 | **Profil du chiot** | Nom, âge, photo et suppression du profil |
+| 🔔 | **Rappels** | Notifications des sorties, repas et séances de solitude, au choix de chaque compte |
 | 🤝 | **Partage** | Plusieurs comptes sur le même carnet |
 
 ### 🤝 Partager un carnet
@@ -70,7 +71,6 @@ noter. Seul le propriétaire invite, retire des personnes et supprime le profil.
 
 ### Limites de la 1.0.0
 
-- Les rappels sont enregistrés, mais aucune notification n'est envoyée.
 - Il faut une connexion : rien n'est saisi hors ligne.
 - Un compte suit un seul chiot.
 - Une personne invitée ne peut pas quitter le carnet depuis l'application ; le propriétaire
@@ -134,6 +134,10 @@ services:
       APP_AUTH_USER_HEADER: Remote-User
       APP_CORS_ORIGINS: https://puphub.example.com
       APP_TIME_ZONE: Europe/Paris
+      # Vides : notifications désactivées (voir « Notifications »).
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
 
   puphub:
     image: ghcr.io/theorondoux/puphub:1.0
@@ -163,6 +167,17 @@ L'image du front sert l'application sur le port 80 et relaie `/api` vers le back
 | Variable | Rôle | Défaut |
 | --- | --- | --- |
 | `API_URL` | Adresse du back, sans chemin | `http://puphub-back:8080` |
+
+## 🔔 Notifications
+
+Les rappels arrivent en notifications Web Push. Il faut des clés VAPID sur le back (voir le
+[README de puphub-back](https://github.com/TheoRondoux/puphub-back#readme)), puis activer
+« Sur cet appareil » dans la page des rappels, sur chaque téléphone ou ordinateur.
+
+- HTTPS est obligatoire (`localhost` est accepté en développement).
+- Sur iPhone et iPad (iOS 16.4 ou plus), il faut d'abord ajouter l'application à l'écran
+  d'accueil.
+- Le service worker est `public/sw.js` ; il rédige le texte des notifications.
 
 ## 📱 Ajouter à l'écran d'accueil
 
